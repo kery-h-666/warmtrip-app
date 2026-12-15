@@ -27,7 +27,7 @@ export default async function handler(req, res) {
     const timeout = setTimeout(() => controller.abort(), 25000);
     let upstreamRes;
     try {
-      upstreamRes = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(apiKey), {
+      upstreamRes = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + encodeURIComponent(apiKey), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         signal: controller.signal,
