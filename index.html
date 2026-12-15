@@ -3,1312 +3,367 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WarmTrip · 多日智能旅行攻略手账</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>WarmTrip · 简约行程手账</title>
   <style>
+    :root {
+      --bg: #faf9f7;
+      --surface: #ffffff;
+      --text: #1f2328;
+      --muted: #656d76;
+      --line: #e5e7eb;
+      --accent: #2f5d50;
+      --accent-soft: #eef4f1;
+    }
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #FAF6F0;
-      color: #2C2520;
-      -webkit-tap-highlight-color: transparent;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
     }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-track { background: #FAF6F0; }
-    ::-webkit-scrollbar-thumb { background: #DFD5C7; border-radius: 999px; }
-    ::-webkit-scrollbar-thumb:hover { background: #D97757; }
-    .dragging-card {
-      opacity: 0.45;
-      transform: scale(0.98);
-      border-style: dashed !important;
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
     }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { font-size: 18px; font-weight: 600; letter-spacing: 0.2px; }
+    .sub { font-size: 13px; color: var(--muted); }
+    .search-bar {
+      display: flex;
+      gap: 8px;
+      flex: 1;
+      max-width: 420px;
+    }
+    input[type="text"] {
+      flex: 1;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+      font-size: 14px;
+      color: var(--text);
+    }
+    button {
+      padding: 9px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .notice {
+      margin-top: 14px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background: #f6f8fa;
+      border: 1px solid var(--line);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .step-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin: 22px 0 14px;
+      padding: 12px 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .days-control { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .spot-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .spot-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .highlight {
+      margin: 8px 0 0;
+      font-size: 13px;
+      color: #374151;
+    }
+    .pose-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--line);
+      font-size: 13px;
+    }
+    .pose-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding: 4px 0;
+    }
+    .pose-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .pose-link:hover { text-decoration: underline; }
+    .day-block {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .day-title { font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+    .day-spot {
+      padding: 6px 0;
+      border-bottom: 1px solid #f1f3f5;
+      font-size: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .day-spot:last-child { border-bottom: none; }
+    h2.section-title { font-size: 15px; margin: 0 0 10px; font-weight: 600; }
   </style>
 </head>
 <body>
-  <div id="root"></div>
+  <div class="container">
+    <header>
+      <div>
+        <div class="brand" id="cityTitle">WarmTrip · 行程手账</div>
+        <div class="sub" id="citySub">先勾选想去的景点，再确定游玩天数</div>
+      </div>
+      <form class="search-bar" id="searchForm">
+        <input id="cityInput" type="text" placeholder="输入城市，如：新加坡、西安、东京" value="新加坡" />
+        <button class="primary" type="submit">获取景点</button>
+      </form>
+    </header>
 
-  <script type="text/babel">
-    const { useState, useMemo } = React;
+    <div class="notice" id="noticeBar" style="display:none;"></div>
 
-    const PRESET_CITIES = {
-      "罗马": {
-        city: "罗马 · Rome",
-        country: "意大利 Italy",
-        currency: "€",
-        centerCoords: { lat: 41.8955, lng: 12.4823 },
-        spots: [
-          {
-            id: "colosseum",
-            day: 1,
-            name: "罗马斗兽场",
-            enName: "Colosseum",
-            rating: "5.0",
-            duration: "2.0h",
-            ticket: "€18 (含古罗马广场)",
-            tag: "必去地标",
-            highlight: "古罗马帝国象征，建议预约 08:30 首场避开旅游团",
-            coords: { lat: 41.8902, lng: 12.4922 },
-            defaultSelected: true,
-            photoGuide: {
-              bestTime: "上午 08:30 – 10:00（顺光，外墙纹理最清晰）",
-              cameraSpot: "地铁站出口上方平台栏杆处（Via Nicola Salvi），可避开地面人群拍出完整弧形外墙。",
-              poses: [
-                { title: "侧身步行抓拍", desc: "沿石板路自然向前走，摄影师低角度连拍，抓拍头发或衣角微扬的瞬间。" },
-                { title: "栏杆倚靠回眸", desc: "双手轻搭石栏杆，身体侧向斗兽场，听到快门声时转头微笑看镜头。" }
-              ]
-            }
-          },
-          {
-            id: "venezia",
-            day: 1,
-            name: "威尼斯广场",
-            enName: "Piazza Venezia",
-            rating: "4.6",
-            duration: "0.5h",
-            ticket: "免费 (登顶电梯 €16)",
-            tag: "建筑美学",
-            highlight: "纯白“打字机”维托里亚诺纪念堂，俯瞰全城绝佳视角",
-            coords: { lat: 41.8958, lng: 12.4823 },
-            defaultSelected: true,
-            photoGuide: {
-              bestTime: "上午 10:30 – 11:30 或 日落前 1 小时",
-              cameraSpot: "广场正前方安全岛边缘或纪念堂二层露台石柱旁。",
-              poses: [
-                { title: "对称建筑大广角", desc: "站在阶梯中轴线偏左位置，背对镜头远眺纪念堂，凸显建筑宏伟比例。" }
-              ]
-            }
-          },
-          {
-            id: "pantheon",
-            day: 1,
-            name: "万神殿",
-            enName: "Pantheon",
-            rating: "4.9",
-            duration: "1.0h",
-            ticket: "€5",
-            tag: "建筑奇迹",
-            highlight: "两千年无柱穹顶，正午阳光穿过圆孔形成震撼“圣光柱”",
-            coords: { lat: 41.8986, lng: 12.4769 },
-            defaultSelected: true,
-            photoGuide: {
-              bestTime: "正午 12:00 – 13:30（阳光直射穹顶圆孔，光束最明显）",
-              cameraSpot: "殿内正中央偏后位置仰拍穹顶，或广场喷泉台阶旁拍外部巨型柱廊。",
-              poses: [
-                { title: "殿内仰望剪影", desc: "站在光柱边缘微微抬头看向上方穹顶，手机开启 0.5x 超广角从低处仰拍。" }
-              ]
-            }
-          },
-          {
-            id: "trevi",
-            day: 1,
-            name: "特莱维喷泉 (许愿池)",
-            enName: "Trevi Fountain",
-            rating: "4.9",
-            duration: "0.5h",
-            ticket: "免费",
-            tag: "浪漫地标",
-            highlight: "巴洛克雕塑巅峰，背对喷泉右手越过左肩抛硬币许愿",
-            coords: { lat: 41.9009, lng: 12.4833 },
-            defaultSelected: true,
-            photoGuide: {
-              bestTime: "清晨 07:30 前 或 傍晚蓝调时刻（灯光亮起水面呈宝石蓝）",
-              cameraSpot: "喷泉右侧角落的石阶边缘，离雕塑最近且背景不易拍进对面人海。",
-              poses: [
-                { title: "经典抛硬币连拍", desc: "背对喷泉，右手拿硬币越过左肩，身体微向镜头侧转 30 度连拍定格。" }
-              ]
-            }
-          },
-          {
-            id: "vatican",
-            day: 2,
-            name: "梵蒂冈博物馆 & 圣彼得大教堂",
-            enName: "Vatican Museums",
-            rating: "5.0",
-            duration: "3.5h",
-            ticket: "€20 (务必官网提前预约)",
-            tag: "艺术巅峰",
-            highlight: "西斯廷礼拜堂《创世纪》与拉斐尔《雅典学院》，双螺旋楼梯必打卡",
-            coords: { lat: 41.9065, lng: 12.4536 },
-            defaultSelected: true,
-            photoGuide: {
-              bestTime: "上午 09:00 入馆光线穿过螺旋楼梯天窗最美",
-              cameraSpot: "出口处著名的双螺旋楼梯顶部栏杆向下俯拍。",
-              poses: [
-                { title: "螺旋楼梯俯拍走姿", desc: "沿楼梯向下走，摄影师从正上方栏杆处向下俯拍几何线条。" }
-              ]
-            }
-          },
-          {
-            id: "sant_angelo",
-            day: 2,
-            name: "圣天使堡 & 圣天使桥",
-            enName: "Castel Sant'Angelo",
-            rating: "4.8",
-            duration: "1.5h",
-            ticket: "€16",
-            tag: "落日浪漫",
-            highlight: "台伯河畔圆形古堡，桥上十二尊天使雕塑配合日落绝美",
-            coords: { lat: 41.9031, lng: 12.4663 },
-            defaultSelected: true,
-            photoGuide: {
-              bestTime: "日落前 45 分钟（暖金色夕阳洒满台伯河）",
-              cameraSpot: "圣天使桥南端桥头石栏杆旁，将天使雕塑与城堡一同收入背景。",
-              poses: [
-                { title: "桥栏回眸抓拍", desc: "双手轻扶白色大理石桥栏，侧身看河景后自然转头微笑。" }
-              ]
-            }
-          },
-          {
-            id: "navona",
-            day: 2,
-            name: "纳沃纳广场",
-            enName: "Piazza Navona",
-            rating: "4.7",
-            duration: "0.8h",
-            ticket: "免费",
-            tag: "巴洛克广场",
-            highlight: "贝尼尼《四河喷泉》所在地，周边布满露天咖啡馆与街头画家",
-            coords: { lat: 41.8992, lng: 12.4731 },
-            defaultSelected: true,
-            photoGuide: {
-              bestTime: "傍晚华灯初上时分",
-              cameraSpot: "四河喷泉西侧偏南角度，避开人群拍喷泉方尖碑全景。",
-              poses: [
-                { title: "露天咖啡馆法式松弛感", desc: "坐在广场边缘露天座位，手持意式浓缩或提拉米苏自然抓拍。" }
-              ]
-            }
-          }
-        ],
-        foods: [
-          {
-            id: "f1",
-            name: "Antico Forno Roscioli",
-            category: "百年手工方形披萨",
-            nearSpotId: "pantheon",
-            nearText: "距万神殿步行 6 分钟 (Day 1 顺路)",
-            price: "€6 – €10 / 人",
-            mustOrder: "经典玛格丽特披萨、罗马炸饭团 (Supplì)",
-            reason: "当地人排队的百年烘焙老店，按重量切块售卖，饼底酥脆，避开景区高价正餐。"
-          },
-          {
-            id: "f2",
-            name: "All'Antico Vinaio",
-            category: "佛罗伦萨传奇三明治",
-            nearSpotId: "pantheon",
-            nearText: "距万神殿步行 2 分钟 (Day 1 顺路)",
-            price: "€8 – €12 / 人",
-            mustOrder: "La Favolosa（萨拉米火腿 + 奶酪奶油 + 朝鲜蓟酱）",
-            reason: "现烤佛卡夏面包夹满现切火腿与奶酪，分量极大，两人分食一个性价比极高。"
-          },
-          {
-            id: "f3",
-            name: "Two Sizes 提拉米苏专门店",
-            category: "网红高分手工甜品",
-            nearSpotId: "navona",
-            nearText: "距纳沃纳广场步行 2 分钟 (Day 2 顺路)",
-            price: "€3.5 – €4.5 / 人",
-            mustOrder: "开心果味提拉米苏、经典原味提拉米苏",
-            reason: "价格极其亲民的现做提拉米苏小店，小杯装只要 3.5 欧，口感绵密不甜腻。"
-          },
-          {
-            id: "f4",
-            name: "Bonci Pizzarium",
-            category: "米其林推荐切片披萨",
-            nearSpotId: "vatican",
-            nearText: "距梵蒂冈博物馆步行 8 分钟 (Day 2 顺路)",
-            price: "€7 – €12 / 人",
-            mustOrder: "土豆迷迭香披萨、无花果火腿披萨",
-            reason: "罗马披萨界传奇名店，72小时低温发酵面团，参观完梵蒂冈步行即可大快朵颐。"
-          }
-        ]
-      }
+    <div class="step-bar">
+      <div>
+        <strong>第 1 步：勾选景点</strong>
+        <span class="sub" id="selectedCount">（已选 0 个）</span>
+      </div>
+      <div class="days-control">
+        <span class="sub">第 2 步：确定天数</span>
+        <button type="button" class="day-btn" data-days="1">1 天</button>
+        <button type="button" class="day-btn" data-days="2">2 天</button>
+        <button type="button" class="day-btn" data-days="3">3 天</button>
+        <button type="button" class="day-btn" data-days="4">4 天</button>
+        <button type="button" id="autoDaysBtn">按景点自动定天数</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <section>
+        <h2 class="section-title">候选景点（含拍照姿势与参考链接）</h2>
+        <div id="spotsList"></div>
+
+        <h2 class="section-title" style="margin-top:20px;">地道美食参考</h2>
+        <div id="foodsList"></div>
+      </section>
+
+      <aside>
+        <h2 class="section-title">每日行程预览</h2>
+        <div id="itineraryPreview"></div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      city: "新加坡",
+      spots: [],
+      foods: [],
+      selectedIds: new Set(),
+      days: 2
     };
 
-    function calculateSegment(spotA, spotB, currency = "€") {
-      const R = 6371;
-      const dLat = ((spotB.coords.lat - spotA.coords.lat) * Math.PI) / 180;
-      const dLon = ((spotB.coords.lng - spotA.coords.lng) * Math.PI) / 180;
-      const a =
-        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-        Math.cos((spotA.coords.lat * Math.PI) / 180) *
-          Math.cos((spotB.coords.lat * Math.PI) / 180) *
-          Math.sin(dLon / 2) *
-          Math.sin(dLon / 2);
-      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-      const kmNum = Math.max(0.3, R * c * 1.32);
-      const km = kmNum.toFixed(1);
-      const walkMins = Math.max(4, Math.round(kmNum * 13));
-      const transitMins = Math.max(6, Math.round(kmNum * 4.5 + 4));
-      const taxiMins = Math.max(4, Math.round(kmNum * 2.8 + 2));
-
-      const isWalkBest = kmNum <= 1.8;
-      const transitPrice = currency === "¥" ? "¥3" : currency === "$" ? "$2.5" : "€1.5";
-      const taxiPrice =
-        currency === "¥"
-          ? `~¥${Math.round(12 + kmNum * 3.5)}`
-          : `~${currency}${Math.round(6 + kmNum * 2.5)}`;
-
-      return {
-        distance: `${km} km`,
-        kmNum,
-        walk: { time: `${walkMins} 分钟`, cost: `${currency}0`, best: isWalkBest },
-        transit: { time: `${transitMins} 分钟`, cost: transitPrice, best: !isWalkBest },
-        taxi: { time: `${taxiMins} 分钟`, cost: taxiPrice, best: false },
-        tip: isWalkBest
-          ? `两地相距仅 ${km} km，步行约 ${walkMins} 分钟直达，沿途可顺带探索街区小店，零交通成本性价比最高。`
-          : `跨度达 ${km} km，建议搭乘当地公共交通（约 ${transitPrice}），比打车节省约 75% 交通预算。`
-      };
-    }
-
-    async function fetchCityGuide(cityName, fallbackLocalKey) {
+    async function loadCity(city) {
+      const btn = document.querySelector('#searchForm button');
+      btn.disabled = true;
+      btn.textContent = "加载中...";
       try {
-        const proxyRes = await fetch("/api/generate", {
+        const res = await fetch("/api/generate", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ city: cityName })
+          body: JSON.stringify({ city })
         });
-
-        const contentType = proxyRes.headers.get("content-type") || "";
-        if (contentType.includes("application/json")) {
-          const data = await proxyRes.json();
-          if (!proxyRes.ok) {
-            throw new Error(data.error || `后端代理错误 (${proxyRes.status})`);
-          }
-          return data;
-        }
-      } catch (proxyErr) {
-        if (window.location.protocol !== "file:" && !fallbackLocalKey) {
-          throw proxyErr;
-        }
-      }
-
-      if (!fallbackLocalKey) {
-        throw new Error("当前为本地离线打开模式，请点击右上角“⚙️ 代理状态”填入密钥，或部署到 Vercel 后自动使用后端代理。");
-      }
-
-      const directEndpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(fallbackLocalKey.trim())}`;
-      const directRes = await fetch(directEndpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{
-            parts: [{
-              text: `请为目的地【${cityName}】生成2日旅行攻略 JSON（包含 city, country, currency, centerCoords, spots[含day:1或2, id, name, enName, rating, duration, ticket, tag, highlight, coords{lat,lng}, defaultSelected:true, photoGuide{bestTime,cameraSpot,poses[{title,desc}]}], foods[含id,name,category,nearSpotId,nearText,price,mustOrder,reason]）。仅返回纯 JSON。`
-            }]
-          }],
-          tools: [{ google_search: {} }],
-          generationConfig: { temperature: 0.3, responseMimeType: "application/json" }
-        })
-      });
-
-      if (!directRes.ok) {
-        const errData = await directRes.json().catch(() => ({}));
-        throw new Error(errData?.error?.message || `请求失败 (${directRes.status})`);
-      }
-      const raw = await directRes.json();
-      const text = raw?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-      return JSON.parse(text.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim());
-    }
-
-    function App() {
-      const [cityData, setCityData] = useState(PRESET_CITIES["罗马"]);
-      const [selectedIds, setSelectedIds] = useState(
-        PRESET_CITIES["罗马"].spots.filter((s) => s.defaultSelected).map((s) => s.id)
-      );
-      const [activeDay, setActiveDay] = useState(1);
-      const [draggedSpotId, setDraggedSpotId] = useState(null);
-      const [dragOverSpotId, setDragOverSpotId] = useState(null);
-
-      const [searchQuery, setSearchQuery] = useState("");
-      const [localApiKey, setLocalApiKey] = useState(() => localStorage.getItem("warmtrip_gemini_key") || "");
-      const [showKeyModal, setShowKeyModal] = useState(false);
-      const [isLoading, setIsLoading] = useState(false);
-      const [errorMsg, setErrorMsg] = useState("");
-
-      const [activePhotoSpot, setActivePhotoSpot] = useState(null);
-      const [activeTab, setActiveTab] = useState("route");
-      const [showCustomModal, setShowCustomModal] = useState(false);
-      const [customSpotForm, setCustomSpotForm] = useState({
-        name: "",
-        tag: "小众宝藏",
-        duration: "1.0h",
-        ticket: "免费",
-        highlight: "",
-        lat: "",
-        lng: "",
-        poseDesc: ""
-      });
-      const [showExportModal, setShowExportModal] = useState(false);
-      const [copySuccess, setCopySuccess] = useState(false);
-
-      const availableDays = useMemo(() => {
-        const daysSet = new Set([1]);
-        cityData.spots.forEach((s) => daysSet.add(s.day || 1));
-        return Array.from(daysSet).sort((a, b) => a - b);
-      }, [cityData.spots]);
-
-      const maxDay = availableDays[availableDays.length - 1] || 1;
-
-      const handleAddDay = () => {
-        setActiveDay(maxDay + 1);
-      };
-
-      const handleSearchCity = async (e, presetName = null) => {
-        if (e) e.preventDefault();
-        const target = (presetName || searchQuery).trim();
-        if (!target) return;
-
-        setErrorMsg("");
-        if (PRESET_CITIES[target]) {
-          const preset = PRESET_CITIES[target];
-          setCityData(preset);
-          setSelectedIds(preset.spots.filter((s) => s.defaultSelected).map((s) => s.id));
-          setActiveDay(1);
-          setSearchQuery(target);
-          return;
-        }
-
-        setIsLoading(true);
-        try {
-          const generatedData = await fetchCityGuide(target, localApiKey);
-          const normalizedSpots = (generatedData.spots || []).map((s, i) => ({
-            ...s,
-            day: s.day || (i < 4 ? 1 : 2)
-          }));
-          setCityData({ ...generatedData, spots: normalizedSpots });
-          setSelectedIds(normalizedSpots.filter((s) => s.defaultSelected !== false).map((s) => s.id));
-          setActiveDay(1);
-        } catch (err) {
-          setErrorMsg(err.message || "生成失败，请稍后重试");
-        } finally {
-          setIsLoading(false);
-        }
-      };
-
-      const toggleSpot = (id) => {
-        setSelectedIds((prev) =>
-          prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+        const data = await res.json();
+        state.city = data.city || city;
+        state.spots = data.spots || [];
+        state.foods = data.foods || [];
+        state.selectedIds = new Set(
+          state.spots.filter(s => s.defaultSelected).map(s => s.id)
         );
-      };
+        state.days = Math.max(1, Math.min(4, Math.ceil((state.selectedIds.size || 2) / 2)));
 
-      const handleChangeSpotDay = (spotId, newDay) => {
-        setCityData((prev) => ({
-          ...prev,
-          spots: prev.spots.map((s) => (s.id === spotId ? { ...s, day: Number(newDay) } : s))
-        }));
-      };
+        document.getElementById("cityTitle").textContent = state.city;
+        document.getElementById("citySub").textContent = `${data.country || ""} · 货币 ${data.currency || ""}`;
 
-      const reorderSpots = (sourceId, targetId) => {
-        if (!sourceId || !targetId || sourceId === targetId) return;
-        setCityData((prev) => {
-          const list = [...prev.spots];
-          const fromIdx = list.findIndex((s) => s.id === sourceId);
-          const toIdx = list.findIndex((s) => s.id === targetId);
-          if (fromIdx === -1 || toIdx === -1) return prev;
-          const [movedItem] = list.splice(fromIdx, 1);
-          list.splice(toIdx, 0, movedItem);
-          return { ...prev, spots: list };
-        });
-      };
-
-      const moveSpotInDay = (spotId, direction) => {
-        const daySpots = cityData.spots.filter((s) => (s.day || 1) === activeDay);
-        const idxInDay = daySpots.findIndex((s) => s.id === spotId);
-        const targetIdxInDay = idxInDay + direction;
-        if (targetIdxInDay < 0 || targetIdxInDay >= daySpots.length) return;
-        reorderSpots(spotId, daySpots[targetIdxInDay].id);
-      };
-
-      const handleAddCustomSpot = (e) => {
-        e.preventDefault();
-        if (!customSpotForm.name.trim()) return;
-
-        const baseCoords = cityData.centerCoords || cityData.spots[0]?.coords || { lat: 41.8955, lng: 12.4823 };
-        const parsedLat = parseFloat(customSpotForm.lat) || Number((baseCoords.lat + (Math.random() - 0.5) * 0.015).toFixed(4));
-        const parsedLng = parseFloat(customSpotForm.lng) || Number((baseCoords.lng + (Math.random() - 0.5) * 0.015).toFixed(4));
-
-        const newSpot = {
-          id: `custom_${Date.now()}`,
-          day: activeDay,
-          name: customSpotForm.name.trim(),
-          enName: "Custom Spot",
-          rating: "5.0",
-          duration: customSpotForm.duration || "1.0h",
-          ticket: customSpotForm.ticket || "免费",
-          tag: customSpotForm.tag || "私藏小众",
-          highlight: customSpotForm.highlight.trim() || "手动添加的私藏小众打卡点",
-          coords: { lat: parsedLat, lng: parsedLng },
-          defaultSelected: true,
-          isCustom: true,
-          photoGuide: {
-            bestTime: "清晨或日落前 1 小时",
-            cameraSpot: "现场寻找建筑立面或街角纵深机位",
-            poses: [
-              {
-                title: "自然漫步抓拍",
-                desc: customSpotForm.poseDesc.trim() || "沿街道自然行走抓拍，利用环境前景增加层次感。"
-              }
-            ]
-          }
-        };
-
-        setCityData((prev) => ({
-          ...prev,
-          spots: [...prev.spots, newSpot]
-        }));
-        setSelectedIds((prev) => [...prev, newSpot.id]);
-        setCustomSpotForm({ name: "", tag: "小众宝藏", duration: "1.0h", ticket: "免费", highlight: "", lat: "", lng: "", poseDesc: "" });
-        setShowCustomModal(false);
-      };
-
-      const currentDaySpots = useMemo(() => {
-        return cityData.spots.filter((s) => (s.day || 1) === activeDay);
-      }, [cityData.spots, activeDay]);
-
-      const currentDaySelectedSpots = useMemo(() => {
-        return currentDaySpots.filter((s) => selectedIds.includes(s.id));
-      }, [currentDaySpots, selectedIds]);
-
-      const currentDaySegments = useMemo(() => {
-        const list = [];
-        for (let i = 0; i < currentDaySelectedSpots.length - 1; i++) {
-          const from = currentDaySelectedSpots[i];
-          const to = currentDaySelectedSpots[i + 1];
-          list.push({
-            from,
-            to,
-            info: calculateSegment(from, to, cityData.currency || "€")
-          });
+        const notice = document.getElementById("noticeBar");
+        if (data.fallbackNotice) {
+          notice.style.display = "block";
+          notice.textContent = data.fallbackNotice;
+        } else {
+          notice.style.display = "none";
         }
-        return list;
-      }, [currentDaySelectedSpots, cityData.currency]);
-
-      const daySummary = useMemo(() => {
-        let totalKm = 0;
-        let transitCount = 0;
-        currentDaySegments.forEach((seg) => {
-          totalKm += seg.info.kmNum;
-          if (seg.info.transit.best) transitCount += 1;
-        });
-        const cur = cityData.currency || "€";
-        return {
-          count: currentDaySelectedSpots.length,
-          totalKm: totalKm.toFixed(1),
-          totalCost: transitCount === 0 ? `${cur}0 (全步行)` : `约 ${transitCount} 次公交`
-        };
-      }, [currentDaySegments, currentDaySelectedSpots, cityData.currency]);
-
-      const exportedMarkdown = useMemo(() => {
-        const lines = [];
-        lines.push(`# 🧭 ${cityData.city} (${cityData.country}) · 多日定制旅行清单\n`);
-
-        const allDays = Array.from(new Set(cityData.spots.map((s) => s.day || 1))).sort((a, b) => a - b);
-
-        allDays.forEach((dayNum) => {
-          const daySelected = cityData.spots.filter(
-            (s) => (s.day || 1) === dayNum && selectedIds.includes(s.id)
-          );
-          lines.push(`## 📅 Day ${dayNum} 行程安排（共 ${daySelected.length} 处）`);
-
-          if (daySelected.length === 0) {
-            lines.push(`（当天暂未勾选景点）\n`);
-            return;
-          }
-
-          daySelected.forEach((spot, idx) => {
-            lines.push(`### ${idx + 1}. ${spot.name} (${spot.enName}) ${spot.isCustom ? "✨[私藏自定义]" : ""}`);
-            lines.push(`- **信息：** ★${spot.rating} ｜ ${spot.tag} ｜ 耗时 ${spot.duration} ｜ 门票 ${spot.ticket}`);
-            lines.push(`- **看点：** ${spot.highlight}`);
-            lines.push(`- **📸 拍照机位：** ${spot.photoGuide?.cameraSpot || ""}（${spot.photoGuide?.bestTime || ""}）`);
-            (spot.photoGuide?.poses || []).forEach((p, pIdx) => {
-              lines.push(`  - 动作 ${pIdx + 1}【${p.title}】：${p.desc}`);
-            });
-
-            if (idx < daySelected.length - 1) {
-              const nextSpot = daySelected[idx + 1];
-              const seg = calculateSegment(spot, nextSpot, cityData.currency || "€");
-              const bestStr = seg.walk.best
-                ? `步行 ${seg.walk.time} (${seg.walk.cost})`
-                : `公共交通 ${seg.transit.time} (${seg.transit.cost})`;
-              lines.push(`- **🧭 前往下一站【${nextSpot.name}】：** 距 ${seg.distance} ｜ 最优推荐：**${bestStr}**`);
-            }
-            lines.push(``);
-          });
-        });
-
-        lines.push(`## 🍝 当地高性价比美食推荐`);
-        (cityData.foods || []).forEach((food) => {
-          const matched = selectedIds.includes(food.nearSpotId) ? "✅[与已选景点顺路] " : "";
-          lines.push(`- ${matched}**${food.name}**（${food.category} ｜ ${food.price}）—— ${food.nearText}，必点：${food.mustOrder}`);
-        });
-
-        return lines.join("\n");
-      }, [cityData, selectedIds]);
-
-      const handleCopyMarkdown = () => {
-        navigator.clipboard.writeText(exportedMarkdown).then(() => {
-          setCopySuccess(true);
-          setTimeout(() => setCopySuccess(false), 2000);
-        });
-      };
-
-      const handleDownloadMarkdown = () => {
-        const blob = new Blob([exportedMarkdown], { type: "text/markdown;charset=utf-8" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `${cityData.city.split("·")[0].trim()}-多日旅行攻略.md`;
-        a.click();
-        URL.revokeObjectURL(url);
-      };
-
-      const dayOptions = useMemo(() => {
-        const set = new Set([...availableDays, activeDay]);
-        return Array.from(set).sort((a, b) => a - b);
-      }, [availableDays, activeDay]);
-
-      return (
-        <div className="min-h-screen pb-16">
-          <header className="sticky top-0 z-30 bg-[#FAF6F0]/95 backdrop-blur-md border-b border-[#EFE6D8]">
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 space-y-3">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="inline-block w-2.5 h-2.5 rounded-full bg-[#D97757]"></span>
-                    <span className="text-xs font-bold tracking-wider uppercase text-[#D97757]">
-                      WarmTrip · 多日智能攻略手账
-                    </span>
-                  </div>
-                  <h1 className="text-lg sm:text-xl font-bold text-[#2C2520] mt-0.5">
-                    {cityData.city} <span className="text-xs font-normal text-[#7A6F67]">{cityData.country}</span>
-                  </h1>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                  <form onSubmit={(e) => handleSearchCity(e)} className="flex items-center flex-1 sm:flex-initial">
-                    <input
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="输入任意城市，如：都柏林 / 东京..."
-                      className="w-full sm:w-56 px-3.5 py-2 text-xs sm:text-sm bg-white border border-[#DFD5C7] rounded-l-xl focus:outline-none focus:border-[#D97757]"
-                    />
-                    <button
-                      type="submit"
-                      disabled={isLoading}
-                      className="px-3.5 py-2 text-xs sm:text-sm font-bold bg-[#D97757] hover:bg-[#C56647] disabled:opacity-50 text-white rounded-r-xl transition-colors shrink-0"
-                    >
-                      {isLoading ? "联网检索中..." : "生成攻略"}
-                    </button>
-                  </form>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowKeyModal(true)}
-                    className="px-2.5 py-2 text-xs font-medium rounded-xl bg-white border border-[#EFE6D8] text-[#7A6F67] hover:border-[#D97757]"
-                  >
-                    ⚙️ 代理状态
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setShowExportModal(true)}
-                    className="px-3.5 py-2 text-xs font-bold rounded-xl bg-[#2C2520] hover:bg-[#433932] text-[#FAF6F0] transition-colors"
-                  >
-                    📤 导出多日清单
-                  </button>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#EFE6D8]/80">
-                <div className="flex items-center gap-1.5 flex-wrap">
-                  {dayOptions.map((d) => {
-                    const countInDay = cityData.spots.filter(
-                      (s) => (s.day || 1) === d && selectedIds.includes(s.id)
-                    ).length;
-                    const isCurrent = activeDay === d;
-                    return (
-                      <button
-                        key={d}
-                        type="button"
-                        onClick={() => setActiveDay(d)}
-                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 border ${
-                          isCurrent
-                            ? "bg-[#D97757] text-white border-[#D97757] shadow-xs"
-                            : "bg-white text-[#5C534C] border-[#EFE6D8] hover:border-[#D97757]"
-                        }`}
-                      >
-                        <span>Day {d}</span>
-                        <span
-                          className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                            isCurrent ? "bg-white/25 text-white" : "bg-[#FAF6F0] text-[#7A6F67]"
-                          }`}
-                        >
-                          {countInDay}点
-                        </span>
-                      </button>
-                    );
-                  })}
-
-                  <button
-                    type="button"
-                    onClick={handleAddDay}
-                    className="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-[#FAF6F0] hover:bg-[#EFE6D8] text-[#D97757] border border-dashed border-[#D97757] transition-colors"
-                  >
-                    + 新增一天
-                  </button>
-                </div>
-
-                <div className="flex items-center gap-3 text-xs font-medium bg-white px-3 py-1.5 rounded-xl border border-[#EFE6D8]">
-                  <span className="text-[#7A6F67]">
-                    Day {activeDay} 已选 <strong className="text-[#D97757]">{daySummary.count}</strong> 处
-                  </span>
-                  <span className="text-[#DFD5C7]">|</span>
-                  <span className="text-[#7A6F67]">
-                    当天总距 <strong className="text-[#2C2520]">{daySummary.totalKm} km</strong>
-                  </span>
-                  <span className="text-[#DFD5C7]">|</span>
-                  <span className="text-[#7A6F67]">
-                    交通 <strong className="text-[#6B8E78]">{daySummary.totalCost}</strong>
-                  </span>
-                </div>
-              </div>
-            </div>
-          </header>
-
-          {errorMsg && (
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-4">
-              <div className="bg-[#FFF4EE] border border-[#E8B49E] text-[#9E472A] px-4 py-3 rounded-2xl text-xs sm:text-sm flex items-center justify-between gap-3">
-                <span>⚠️ {errorMsg}</span>
-                <button onClick={() => setErrorMsg("")} className="font-bold hover:underline shrink-0">
-                  关闭
-                </button>
-              </div>
-            </div>
-          )}
-
-          {isLoading ? (
-            <div className="max-w-6xl mx-auto px-4 sm:px-6 py-20 text-center space-y-3">
-              <div className="inline-block w-10 h-10 border-4 border-[#EFE6D8] border-t-[#D97757] rounded-full animate-spin"></div>
-              <h2 className="text-base font-bold text-[#2C2520]">正在通过后端代理联网检索【{searchQuery}】多日攻略...</h2>
-              <p className="text-xs text-[#7A6F67]">自动抓取景点经纬度、按 Day 1 / Day 2 合理分组、匹配平价美食与拍照动作</p>
-            </div>
-          ) : (
-            <main className="max-w-6xl mx-auto px-4 sm:px-6 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-              <section className="lg:col-span-7 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h2 className="text-base font-bold text-[#2C2520]">
-                      Day {activeDay} 景点池（支持拖拽调整游玩顺序）
-                    </h2>
-                    <p className="text-xs text-[#7A6F67] mt-0.5">
-                      按住卡片拖拽或点击 ↑↓ 调整先后顺序，右侧路线距离与交通将实时重算
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowCustomModal(true)}
-                    className="px-3 py-1.5 rounded-xl text-xs font-bold bg-[#FFF6EE] hover:bg-[#D97757] text-[#D97757] hover:text-white border border-[#E8C5B0] transition-colors"
-                  >
-                    + 添加小众地点到 Day {activeDay}
-                  </button>
-                </div>
-
-                {currentDaySpots.length === 0 ? (
-                  <div className="bg-white border border-dashed border-[#DFD5C7] rounded-2xl p-10 text-center space-y-2">
-                    <div className="text-2xl">🗓️</div>
-                    <p className="text-sm font-bold text-[#2C2520]">Day {activeDay} 还没有安排景点</p>
-                    <p className="text-xs text-[#7A6F67]">
-                      你可以点击下方按钮手动添加小众地点，或在 Day 1 / Day 2 卡片右上角把景点调整到 Day {activeDay}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {currentDaySpots.map((spot, idxInDay) => {
-                      const isSelected = selectedIds.includes(spot.id);
-                      const isDragging = draggedSpotId === spot.id;
-                      const isDragOver = dragOverSpotId === spot.id && draggedSpotId !== spot.id;
-
-                      return (
-                        <div
-                          key={spot.id}
-                          draggable
-                          onDragStart={() => setDraggedSpotId(spot.id)}
-                          onDragOver={(e) => {
-                            e.preventDefault();
-                            if (dragOverSpotId !== spot.id) setDragOverSpotId(spot.id);
-                          }}
-                          onDragLeave={() => setDragOverSpotId(null)}
-                          onDrop={(e) => {
-                            e.preventDefault();
-                            reorderSpots(draggedSpotId, spot.id);
-                            setDraggedSpotId(null);
-                            setDragOverSpotId(null);
-                          }}
-                          onDragEnd={() => {
-                            setDraggedSpotId(null);
-                            setDragOverSpotId(null);
-                          }}
-                          onClick={() => toggleSpot(spot.id)}
-                          className={`cursor-pointer rounded-2xl p-4 transition-all duration-200 border select-none ${
-                            isDragging ? "dragging-card" : ""
-                          } ${
-                            isDragOver ? "ring-2 ring-[#D97757] ring-offset-2 ring-offset-[#FAF6F0]" : ""
-                          } ${
-                            isSelected
-                              ? "bg-white border-[#D97757] shadow-[0_4px_20px_-4px_rgba(217,119,87,0.14)]"
-                              : "bg-white/70 border-[#EFE6D8] opacity-75 hover:opacity-100"
-                          }`}
-                        >
-                          <div className="flex items-start gap-3">
-                            <div
-                              onClick={(e) => e.stopPropagation()}
-                              className="flex flex-col items-center justify-center gap-0.5 pt-0.5 text-[#B8ACA0] hover:text-[#D97757] cursor-grab active:cursor-grabbing shrink-0"
-                              title="按住拖拽调整游玩顺序"
-                            >
-                              <button
-                                type="button"
-                                disabled={idxInDay === 0}
-                                onClick={() => moveSpotInDay(spot.id, -1)}
-                                className="text-[10px] leading-none px-1 py-0.5 hover:bg-[#FAF6F0] rounded disabled:opacity-25"
-                                title="上移一位"
-                              >
-                                ▲
-                              </button>
-                              <span className="text-sm font-bold tracking-tighter leading-none py-0.5">⋮⋮</span>
-                              <button
-                                type="button"
-                                disabled={idxInDay === currentDaySpots.length - 1}
-                                onClick={() => moveSpotInDay(spot.id, 1)}
-                                className="text-[10px] leading-none px-1 py-0.5 hover:bg-[#FAF6F0] rounded disabled:opacity-25"
-                                title="下移一位"
-                              >
-                                ▼
-                              </button>
-                            </div>
-
-                            <div
-                              className={`mt-1 w-5 h-5 rounded-md flex items-center justify-center border transition-colors shrink-0 ${
-                                isSelected
-                                  ? "bg-[#D97757] border-[#D97757] text-white"
-                                  : "border-[#CFC4B6] bg-[#FAF6F0]"
-                              }`}
-                            >
-                              {isSelected && (
-                                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3">
-                                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                                </svg>
-                              )}
-                            </div>
-
-                            <div className="flex-1 min-w-0">
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[#FAF6F0] text-[#D97757] border border-[#EFE6D8]">
-                                    第 {idxInDay + 1} 站
-                                  </span>
-                                  <h3 className="font-bold text-[#2C2520] text-base">
-                                    {spot.name}
-                                  </h3>
-                                  {spot.isCustom && (
-                                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F3F7F4] text-[#6B8E78] border border-[#CFE0D4]">
-                                      私藏小众
-                                    </span>
-                                  )}
-                                </div>
-
-                                <div
-                                  onClick={(e) => e.stopPropagation()}
-                                  className="flex items-center gap-1.5"
-                                >
-                                  <span className="text-xs font-semibold text-[#E6A15C] bg-[#FFF9F0] px-2 py-0.5 rounded-full border border-[#F5E6CC]">
-                                    ★ {spot.rating}
-                                  </span>
-                                  <select
-                                    value={spot.day || 1}
-                                    onChange={(e) => handleChangeSpotDay(spot.id, e.target.value)}
-                                    className="text-xs font-bold bg-[#FAF6F0] text-[#5C534C] border border-[#DFD5C7] rounded-lg px-2 py-0.5 focus:outline-none focus:border-[#D97757]"
-                                    title="分配到其他天"
-                                  >
-                                    {dayOptions.map((d) => (
-                                      <option key={d} value={d}>
-                                        Day {d}
-                                      </option>
-                                    ))}
-                                    <option value={maxDay + 1}>+ Day {maxDay + 1}</option>
-                                  </select>
-                                </div>
-                              </div>
-
-                              <p className="text-xs sm:text-sm text-[#5C534C] mt-1.5 leading-relaxed">
-                                {spot.highlight}
-                              </p>
-
-                              <div className="mt-3 pt-2.5 border-t border-[#F4EDE2] flex flex-wrap items-center justify-between gap-2 text-xs text-[#7A6F67]">
-                                <div className="flex items-center gap-3">
-                                  <span>⏱ 建议 {spot.duration}</span>
-                                  <span>🎫 {spot.ticket}</span>
-                                </div>
-
-                                <button
-                                  type="button"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    setActivePhotoSpot(spot);
-                                  }}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FAF6F0] hover:bg-[#D97757] text-[#D97757] hover:text-white font-medium border border-[#EFE6D8] transition-colors"
-                                >
-                                  <span>📸 机位与拍照姿势 ({spot.photoGuide?.poses?.length || 1})</span>
-                                </button>
-                              </div>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
-
-              <aside className="lg:col-span-5 space-y-4">
-                <div className="bg-[#EFE6D8]/70 p-1 rounded-xl grid grid-cols-2 gap-1">
-                  <button
-                    onClick={() => setActiveTab("route")}
-                    className={`py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all ${
-                      activeTab === "route"
-                        ? "bg-white text-[#D97757] shadow-sm"
-                        : "text-[#7A6F67] hover:text-[#2C2520]"
-                    }`}
-                  >
-                    🧭 Day {activeDay} 路线与交通 ({currentDaySegments.length})
-                  </button>
-                  <button
-                    onClick={() => setActiveTab("food")}
-                    className={`py-2 px-3 rounded-lg text-xs sm:text-sm font-bold transition-all ${
-                      activeTab === "food"
-                        ? "bg-white text-[#D97757] shadow-sm"
-                        : "text-[#7A6F67] hover:text-[#2C2520]"
-                    }`}
-                  >
-                    🍝 性价比美食 ({(cityData.foods || []).length})
-                  </button>
-                </div>
-
-                {activeTab === "route" && (
-                  <div className="space-y-3">
-                    {currentDaySelectedSpots.length < 2 ? (
-                      <div className="bg-white border border-[#EFE6D8] rounded-2xl p-8 text-center">
-                        <div className="text-2xl mb-2">🗺️</div>
-                        <p className="text-sm font-medium text-[#2C2520]">Day {activeDay} 需至少勾选 2 个景点</p>
-                        <p className="text-xs text-[#7A6F67] mt-1">勾选并拖拽排好顺序后，将自动测算点间距离与最优交通</p>
-                      </div>
-                    ) : (
-                      currentDaySegments.map((seg, i) => (
-                        <div
-                          key={`${seg.from.id}-${seg.to.id}-${i}`}
-                          className="bg-white border border-[#EFE6D8] rounded-2xl p-4 shadow-sm space-y-3"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5 text-xs sm:text-sm font-bold text-[#2C2520]">
-                              <span className="text-[#D97757]">{seg.from.name}</span>
-                              <span className="text-[#CFC4B6]">➔</span>
-                              <span>{seg.to.name}</span>
-                            </div>
-                            <span className="shrink-0 text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FAF6F0] text-[#2C2520] border border-[#EFE6D8]">
-                              距 {seg.info.distance}
-                            </span>
-                          </div>
-
-                          <div className="grid grid-cols-3 gap-2 text-xs">
-                            <div
-                              className={`p-2 rounded-xl border ${
-                                seg.info.walk.best
-                                  ? "bg-[#F3F7F4] border-[#6B8E78] text-[#2C2520]"
-                                  : "bg-[#FAF6F0]/60 border-[#EFE6D8] text-[#7A6F67]"
-                              }`}
-                            >
-                              <div className="flex items-center justify-between font-bold">
-                                <span>🚶 步行</span>
-                                {seg.info.walk.best && (
-                                  <span className="text-[10px] px-1.5 bg-[#6B8E78] text-white rounded">最优</span>
-                                )}
-                              </div>
-                              <div className="mt-1 font-medium">{seg.info.walk.time}</div>
-                              <div className="text-[11px] opacity-80">{seg.info.walk.cost}</div>
-                            </div>
-
-                            <div
-                              className={`p-2 rounded-xl border ${
-                                seg.info.transit.best
-                                  ? "bg-[#F3F7F4] border-[#6B8E78] text-[#2C2520]"
-                                  : "bg-[#FAF6F0]/60 border-[#EFE6D8] text-[#7A6F67]"
-                              }`}
-                            >
-                              <div className="flex items-center justify-between font-bold">
-                                <span>🚌 公交</span>
-                                {seg.info.transit.best && (
-                                  <span className="text-[10px] px-1.5 bg-[#6B8E78] text-white rounded">最优</span>
-                                )}
-                              </div>
-                              <div className="mt-1 font-medium">{seg.info.transit.time}</div>
-                              <div className="text-[11px] opacity-80">{seg.info.transit.cost}</div>
-                            </div>
-
-                            <div className="p-2 rounded-xl border bg-[#FAF6F0]/60 border-[#EFE6D8] text-[#7A6F67]">
-                              <div className="font-bold">🚕 打车</div>
-                              <div className="mt-1 font-medium">{seg.info.taxi.time}</div>
-                              <div className="text-[11px] opacity-80">{seg.info.taxi.cost}</div>
-                            </div>
-                          </div>
-
-                          <div className="text-xs text-[#5C534C] bg-[#FAF6F0] px-3 py-2 rounded-xl border border-[#EFE6D8] leading-relaxed">
-                            💡 <span className="font-semibold text-[#D97757]">性价比建议：</span>
-                            {seg.info.tip}
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
-                )}
-
-                {activeTab === "food" && (
-                  <div className="space-y-3">
-                    {(cityData.foods || []).map((food) => {
-                      const isNearCurrentDay = currentDaySelectedSpots.some((s) => s.id === food.nearSpotId);
-                      return (
-                        <div
-                          key={food.id}
-                          className="bg-white border border-[#EFE6D8] rounded-2xl p-4 shadow-sm space-y-2"
-                        >
-                          <div className="flex items-start justify-between gap-2">
-                            <div>
-                              <div className="flex items-center gap-2 flex-wrap">
-                                <h3 className="font-bold text-sm sm:text-base text-[#2C2520]">{food.name}</h3>
-                                {isNearCurrentDay && (
-                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F3F7F4] text-[#6B8E78] border border-[#CFE0D4]">
-                                    Day {activeDay} 顺路
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-xs text-[#7A6F67] mt-0.5">
-                                {food.category} · 📍 {food.nearText}
-                              </div>
-                            </div>
-                            <span className="shrink-0 text-xs font-bold px-2.5 py-1 rounded-xl bg-[#FFF6EE] text-[#D97757] border border-[#F5DEC9]">
-                              {food.price}
-                            </span>
-                          </div>
-
-                          <div className="text-xs bg-[#FAF6F0] px-3 py-2 rounded-xl border border-[#EFE6D8] text-[#2C2520]">
-                            <span className="font-bold text-[#D97757]">🔥 必点：</span>
-                            {food.mustOrder}
-                          </div>
-
-                          <p className="text-xs text-[#5C534C] leading-relaxed">{food.reason}</p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </aside>
-            </main>
-          )}
-
-          {activePhotoSpot && (
-            <div
-              onClick={() => setActivePhotoSpot(null)}
-              className="fixed inset-0 z-50 bg-[#2C2520]/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
-            >
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="bg-[#FAF6F0] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-[#EFE6D8] shadow-2xl overflow-hidden"
-              >
-                <div className="bg-white px-5 py-4 border-b border-[#EFE6D8] flex items-center justify-between">
-                  <div>
-                    <span className="text-xs font-bold text-[#D97757]">📸 出片灵感卡</span>
-                    <h3 className="text-lg font-bold text-[#2C2520]">
-                      {activePhotoSpot.name} · 拍照姿势指南
-                    </h3>
-                  </div>
-                  <button
-                    onClick={() => setActivePhotoSpot(null)}
-                    className="w-8 h-8 rounded-full bg-[#FAF6F0] hover:bg-[#EFE6D8] flex items-center justify-center text-[#7A6F67] font-bold"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
-                  <div className="bg-white p-3.5 rounded-2xl border border-[#EFE6D8] space-y-2 text-xs">
-                    <div>
-                      <span className="font-bold text-[#D97757]">☀️ 最佳光线：</span>
-                      <span className="text-[#2C2520]">{activePhotoSpot.photoGuide?.bestTime}</span>
-                    </div>
-                    <div>
-                      <span className="font-bold text-[#6B8E78]">📍 黄金机位：</span>
-                      <span className="text-[#2C2520]">{activePhotoSpot.photoGuide?.cameraSpot}</span>
-                    </div>
-                  </div>
-
-                  <div className="space-y-2.5">
-                    <div className="text-xs font-bold text-[#7A6F67] uppercase tracking-wider">推荐动作指令</div>
-                    {(activePhotoSpot.photoGuide?.poses || []).map((pose, index) => (
-                      <div
-                        key={index}
-                        className="bg-white p-3.5 rounded-2xl border border-[#EFE6D8] flex gap-3"
-                      >
-                        <div className="w-6 h-6 rounded-full bg-[#D97757] text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
-                          {index + 1}
-                        </div>
-                        <div>
-                          <div className="text-sm font-bold text-[#2C2520]">{pose.title}</div>
-                          <p className="text-xs text-[#5C534C] mt-1 leading-relaxed">{pose.desc}</p>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {showCustomModal && (
-            <div
-              onClick={() => setShowCustomModal(false)}
-              className="fixed inset-0 z-50 bg-[#2C2520]/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
-            >
-              <form
-                onSubmit={handleAddCustomSpot}
-                onClick={(e) => e.stopPropagation()}
-                className="bg-[#FAF6F0] w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl border border-[#EFE6D8] shadow-2xl overflow-hidden"
-              >
-                <div className="bg-white px-5 py-4 border-b border-[#EFE6D8] flex items-center justify-between">
-                  <div>
-                    <span className="text-xs font-bold text-[#6B8E78]">✨ 添加到 Day {activeDay}</span>
-                    <h3 className="text-lg font-bold text-[#2C2520]">添加想去的小众地点</h3>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowCustomModal(false)}
-                    className="w-8 h-8 rounded-full bg-[#FAF6F0] text-[#7A6F67] font-bold"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                <div className="p-5 space-y-3.5 max-h-[78vh] overflow-y-auto text-xs">
-                  <div>
-                    <label className="block font-bold text-[#2C2520] mb-1">地点名称 *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="例如：圣依纳爵堂网红镜子"
-                      value={customSpotForm.name}
-                      onChange={(e) => setCustomSpotForm({ ...customSpotForm, name: e.target.value })}
-                      className="w-full px-3.5 py-2 bg-white border border-[#DFD5C7] rounded-xl focus:outline-none focus:border-[#D97757]"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2.5">
-                    <div>
-                      <label className="block font-bold text-[#2C2520] mb-1">标签</label>
-                      <input
-                        type="text"
-                        value={customSpotForm.tag}
-                        onChange={(e) => setCustomSpotForm({ ...customSpotForm, tag: e.target.value })}
-                        className="w-full px-3 py-2 bg-white border border-[#DFD5C7] rounded-xl"
-                      />
-                    </div>
-                    <div>
-                      <label className="block font-bold text-[#2C2520] mb-1">建议耗时</label>
-                      <input
-                        type="text"
-                        value={customSpotForm.duration}
-                        onChange={(e) => setCustomSpotForm({ ...customSpotForm, duration: e.target.value })}
-                        className="w-full px-3 py-2 bg-white border border-[#DFD5C7] rounded-xl"
-                      />
-                    </div>
-                    <div>
-                      <label className="block font-bold text-[#2C2520] mb-1">门票参考</label>
-                      <input
-                        type="text"
-                        value={customSpotForm.ticket}
-                        onChange={(e) => setCustomSpotForm({ ...customSpotForm, ticket: e.target.value })}
-                        className="w-full px-3 py-2 bg-white border border-[#DFD5C7] rounded-xl"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block font-bold text-[#2C2520] mb-1">看点与备注</label>
-                    <input
-                      type="text"
-                      placeholder="例如：投1欧亮灯可拍巨大反射镜与穹顶壁画合影"
-                      value={customSpotForm.highlight}
-                      onChange={(e) => setCustomSpotForm({ ...customSpotForm, highlight: e.target.value })}
-                      className="w-full px-3.5 py-2 bg-white border border-[#DFD5C7] rounded-xl"
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <div>
-                      <label className="block font-bold text-[#2C2520] mb-1">纬度 Lat (选填)</label>
-                      <input
-                        type="text"
-                        placeholder="留空则按城区中心估算"
-                        value={customSpotForm.lat}
-                        onChange={(e) => setCustomSpotForm({ ...customSpotForm, lat: e.target.value })}
-                        className="w-full px-3 py-2 bg-white border border-[#DFD5C7] rounded-xl"
-                      />
-                    </div>
-                    <div>
-                      <label className="block font-bold text-[#2C2520] mb-1">经度 Lng (选填)</label>
-                      <input
-                        type="text"
-                        placeholder="例如：12.4798"
-                        value={customSpotForm.lng}
-                        onChange={(e) => setCustomSpotForm({ ...customSpotForm, lng: e.target.value })}
-                        className="w-full px-3 py-2 bg-white border border-[#DFD5C7] rounded-xl"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block font-bold text-[#2C2520] mb-1">拍照姿势备忘 (选填)</label>
-                    <input
-                      type="text"
-                      placeholder="例如：站在镜子正前方45度角俯拍倒影"
-                      value={customSpotForm.poseDesc}
-                      onChange={(e) => setCustomSpotForm({ ...customSpotForm, poseDesc: e.target.value })}
-                      className="w-full px-3.5 py-2 bg-white border border-[#DFD5C7] rounded-xl"
-                    />
-                  </div>
-
-                  <div className="pt-2 flex justify-end gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setShowCustomModal(false)}
-                      className="px-4 py-2 rounded-xl bg-white border border-[#EFE6D8] text-[#7A6F67] font-bold"
-                    >
-                      取消
-                    </button>
-                    <button
-                      type="submit"
-                      className="px-5 py-2 rounded-xl bg-[#D97757] hover:bg-[#C56647] text-white font-bold"
-                    >
-                      添加到 Day {activeDay}
-                    </button>
-                  </div>
-                </div>
-              </form>
-            </div>
-          )}
-
-          {showKeyModal && (
-            <div
-              onClick={() => setShowKeyModal(false)}
-              className="fixed inset-0 z-50 bg-[#2C2520]/45 backdrop-blur-xs flex items-center justify-center p-4"
-            >
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="bg-[#FAF6F0] w-full max-w-md rounded-3xl border border-[#EFE6D8] shadow-2xl p-5 space-y-3.5"
-              >
-                <div className="flex items-center justify-between">
-                  <h3 className="text-base font-bold text-[#2C2520]">🛡️ 后端代理与密钥模式说明</h3>
-                  <button
-                    onClick={() => setShowKeyModal(false)}
-                    className="w-7 h-7 rounded-full bg-white text-[#7A6F67] font-bold"
-                  >
-                    ✕
-                  </button>
-                </div>
-                <div className="bg-[#F3F7F4] border border-[#CFE0D4] text-[#3B5946] p-3 rounded-2xl text-xs leading-relaxed">
-                  <strong>✅ Vercel 线上部署模式（推荐）：</strong><br />
-                  前端会自动请求 <code className="bg-white/80 px-1 rounded">/api/generate</code> 后端接口，你的 API Key 储存在 Vercel 服务器环境变量中，完全对访客隐藏，此处无需填写任何内容。
-                </div>
-                <div className="space-y-1.5 text-xs text-[#5C534C]">
-                  <label className="block font-bold text-[#2C2520]">本地双击打开备用 Key（仅限本地 file:// 调试）：</label>
-                  <input
-                    type="password"
-                    placeholder="仅在未部署时用于本地测试..."
-                    value={localApiKey}
-                    onChange={(e) => {
-                      setLocalApiKey(e.target.value);
-                      localStorage.setItem("warmtrip_gemini_key", e.target.value);
-                    }}
-                    className="w-full px-3.5 py-2 bg-white border border-[#DFD5C7] rounded-xl focus:outline-none focus:border-[#D97757]"
-                  />
-                </div>
-                <div className="flex justify-end">
-                  <button
-                    onClick={() => setShowKeyModal(false)}
-                    className="px-4 py-2 text-xs font-bold rounded-xl bg-[#D97757] text-white"
-                  >
-                    确定
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {showExportModal && (
-            <div
-              onClick={() => setShowExportModal(false)}
-              className="fixed inset-0 z-50 bg-[#2C2520]/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
-            >
-              <div
-                onClick={(e) => e.stopPropagation()}
-                className="bg-[#FAF6F0] w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl border border-[#EFE6D8] shadow-2xl overflow-hidden"
-              >
-                <div className="bg-white px-5 py-4 border-b border-[#EFE6D8] flex items-center justify-between">
-                  <div>
-                    <span className="text-xs font-bold text-[#D97757]">📋 按 Day 1 / Day 2 排序汇总</span>
-                    <h3 className="text-base font-bold text-[#2C2520]">导出【{cityData.city}】多日攻略清单</h3>
-                  </div>
-                  <button
-                    onClick={() => setShowExportModal(false)}
-                    className="w-8 h-8 rounded-full bg-[#FAF6F0] text-[#7A6F67] font-bold"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                <div className="p-5 space-y-4">
-                  <textarea
-                    readOnly
-                    value={exportedMarkdown}
-                    className="w-full h-72 p-3.5 text-xs font-mono bg-white border border-[#EFE6D8] rounded-2xl text-[#2C2520] leading-relaxed focus:outline-none"
-                  />
-
-                  <div className="flex flex-wrap items-center justify-end gap-2.5">
-                    <button
-                      type="button"
-                      onClick={handleCopyMarkdown}
-                      className="px-4 py-2.5 rounded-xl text-xs font-bold bg-white hover:bg-[#EFE6D8] text-[#2C2520] border border-[#DFD5C7] transition-colors"
-                    >
-                      {copySuccess ? "✅ 已复制到剪贴板" : "📋 一键复制文本"}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDownloadMarkdown}
-                      className="px-4 py-2.5 rounded-xl text-xs font-bold bg-[#D97757] hover:bg-[#C56647] text-white transition-colors"
-                    >
-                      ⬇️ 下载 .md 多日攻略
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
-      );
+        render();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "获取景点";
+      }
     }
 
-    const root = ReactDOM.createRoot(document.getElementById("root"));
-    root.render(<App />);
+    function render() {
+      document.getElementById("selectedCount").textContent = `（已选 ${state.selectedIds.size} 个）`;
+      document.querySelectorAll(".day-btn").forEach(b => {
+        b.classList.toggle("active", Number(b.dataset.days) === state.days);
+      });
+
+      const spotsEl = document.getElementById("spotsList");
+      spotsEl.innerHTML = state.spots.map(spot => {
+        const checked = state.selectedIds.has(spot.id) ? "checked" : "";
+        const posesHtml = (spot.photoGuide?.poses || []).map(p => `
+          <div class="pose-item">
+            <span><strong>${p.title}</strong>：${p.desc}</span>
+            <a class="pose-link" href="${p.refUrl}" target="_blank" rel="noopener noreferrer">${p.likesText || "高赞参考"} ↗</a>
+          </div>
+        `).join("");
+
+        return `
+          <div class="card">
+            <div class="spot-top">
+              <label class="spot-check">
+                <input type="checkbox" ${checked} onchange="toggleSpot('${spot.id}')" />
+                <span>${spot.name}</span>
+              </label>
+              <span class="sub">★ ${spot.rating || "4.8"}</span>
+            </div>
+            <div class="meta">
+              <span>时长：${spot.duration || "-"}</span>
+              <span>门票：${spot.ticket || "-"}</span>
+              <span>机位：${spot.photoGuide?.cameraSpot || "-"}</span>
+            </div>
+            <p class="highlight">${spot.highlight || ""}</p>
+            ${posesHtml ? `<div class="pose-box">${posesHtml}</div>` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const foodsEl = document.getElementById("foodsList");
+      foodsEl.innerHTML = state.foods.map(f => `
+        <div class="card">
+          <div style="font-weight:600;">${f.name} <span class="sub">· ${f.price || ""}</span></div>
+          <div class="meta"><span>必点：${f.mustOrder || "-"}</span><span>${f.nearText || ""}</span></div>
+          <p class="highlight">${f.reason || ""}</p>
+        </div>
+      `).join("");
+
+      const selectedSpots = state.spots.filter(s => state.selectedIds.has(s.id));
+      const previewEl = document.getElementById("itineraryPreview");
+      if (!selectedSpots.length) {
+        previewEl.innerHTML = `<div class="card"><span class="sub">请先在左侧勾选至少 1 个景点。</span></div>`;
+        return;
+      }
+
+      const buckets = Array.from({ length: state.days }, () => []);
+      selectedSpots.forEach((sp, i) => {
+        buckets[i % state.days].push(sp);
+      });
+
+      previewEl.innerHTML = buckets.map((list, idx) => `
+        <div class="day-block">
+          <div class="day-title">第 ${idx + 1} 天（${list.length} 个景点）</div>
+          ${list.length ? list.map((s, j) => `
+            <div class="day-spot">
+              <span>${j + 1}. ${s.name}</span>
+              <span class="sub">${s.duration || ""}</span>
+            </div>
+          `).join("") : `<div class="sub">当天暂无分配景点</div>`}
+        </div>
+      `).join("");
+    }
+
+    window.toggleSpot = function(id) {
+      if (state.selectedIds.has(id)) state.selectedIds.delete(id);
+      else state.selectedIds.add(id);
+      render();
+    };
+
+    document.querySelectorAll(".day-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.days = Number(btn.dataset.days);
+        render();
+      });
+    });
+
+    document.getElementById("autoDaysBtn").addEventListener("click", () => {
+      state.days = Math.max(1, Math.min(4, Math.ceil((state.selectedIds.size || 1) / 2)));
+      render();
+    });
+
+    document.getElementById("searchForm").addEventListener("submit", e => {
+      e.preventDefault();
+      const val = document.getElementById("cityInput").value.trim();
+      if (val) loadCity(val);
+    });
+
+    loadCity(state.city);
   </script>
 </body>
 </html>
