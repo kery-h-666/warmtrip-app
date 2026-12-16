@@ -18,7 +18,7 @@ export default async function handler(req, res) {
   if (!city) return res.status(400).json({ error: "City is required" });
 
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) return res.status(200).json(buildFallbackData(city, "Gemini API key is not configured"));
+  if (!apiKey) return res.status(200).json(await buildFallbackData(city, "Gemini API key is not configured"));
 
   const prompt = `Create a practical travel guide for ${JSON.stringify(city)}. Return 8-10 real candidate attractions and 5-6 locally known, good-value foods. Write concise but specific Chinese descriptions. For each attraction include realistic coordinates, visit duration, ticket price (state when price/booking must be checked), opening-time/photo-light advice, a specific camera position, and two photo poses. For each pose return title, actionable desc, and searchQuery. Do not invent social-media post URLs or like counts. Keep ids unique. Return ONLY valid JSON with this shape: {"city":"","country":"","currency":"","centerCoords":{"lat":0,"lng":0},"spots":[{"id":"spot_1","name":"","enName":"","rating":"4.8","duration":"2h","ticket":"","tag":"","highlight":"","coords":{"lat":0,"lng":0},"defaultSelected":false,"photoGuide":{"bestTime":"","cameraSpot":"","poses":[{"title":"","desc":"","searchQuery":""}]}}],"foods":[{"id":"food_1","name":"","category":"","nearText":"","price":"","mustOrder":"","reason":""}]}. Use reliable, specific information. Do not include placeholder venues or generic descriptions.`;
 
@@ -44,7 +44,7 @@ export default async function handler(req, res) {
     if (!upstreamRes.ok) {
       const detail = await upstreamRes.json().catch(() => ({}));
       const message = detail?.error?.message || `Gemini returned HTTP ${upstreamRes.status}`;
-      return res.status(200).json(buildFallbackData(city, message));
+      return res.status(200).json(await buildFallbackData(city, message));
     }
 
     const payload = await upstreamRes.json();
@@ -55,7 +55,7 @@ export default async function handler(req, res) {
     if (!result.spots.length) return res.status(200).json(buildFallbackData(city, "Gemini response contained no attractions"));
     return res.status(200).json({ ...result, isFallback: false });
   } catch (error) {
-    return res.status(200).json(buildFallbackData(city, error?.name === "AbortError" ? "Gemini request timed out" : (error?.message || "Gemini request failed")));
+    return res.status(200).json(await buildFallbackData(city, error?.name === "AbortError" ? "Gemini request timed out" : (error?.message || "Gemini request failed")));
   }
 }
 
@@ -167,23 +167,119 @@ const FALLBACKS = {
   }
 };
 
-function buildFallbackData(cityName, reason) {
+async function buildFallbackData(cityName, reason) {
   const aliases = [
     ["新加坡", ["新加坡", "singapore"]],
     ["西安", ["西安", "xian", "xi'an", "xi-an"]],
     ["东京", ["东京", "tokyo"]]
   ];
   const key = aliases.find(([, names]) => names.some((name) => cityName.toLowerCase().includes(name)))?.[0];
-  const base = key ? FALLBACKS[key] : {
-    city: cityName, country: "", currency: "", centerCoords: { lat: 0, lng: 0 },
-    spots: [], foods: []
-  };
-  const guide = normalizeGuide(base, cityName);
-  return {
-    ...guide,
-    isFallback: true,
-    fallbackNotice: key
-      ? `当前使用${key}离线参考数据（${reason}）。门票、营业时间及预约规则请以景点官方信息为准。`
-      : `暂时无法连接 Gemini，且没有${cityName}的离线资料。请检查 API 配额/密钥后重试；不会用其他城市内容冒充。(${reason})`
-  };
+  if (key) {
+    return {
+      ...normalizeGuide(FALLBACKS[key], cityName),
+      isFallback: true,
+      fallbackNotice: `当前使用${key}离线参考数据（${reason}）。门票、营业时间及预约规则请以景点官方信息为准。`
+    };
+  }
+
+  try {
+    const guide = await buildOpenDataFallback(cityName);
+    return {
+      ...guide,
+      isFallback: true,
+      fallbackNotice: `Gemini 暂不可用（${reason}）。以下为按城市位置检索的附近百科地标参考；游玩时长为估算，门票、营业时间及预约请查官方信息。`
+    };
+  } catch (error) {
+    return {
+      city: cityName, country: "", currency: "", centerCoords: { lat: 0, lng: 0 },
+      spots: [], foods: [], isFallback: true,
+      fallbackNotice: `暂时无法生成${cityName}攻略：Gemini 不可用（${reason}），备用地理资料源也未返回结果（${error.message}）。请稍后重试。`
+    };
+  }
+}
+
+async function fetchJson(url, timeoutMs = 6000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const response = await fetch(url, {
+      headers: { "User-Agent": "WarmTrip travel planner/1.0", "Accept": "application/json" },
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error(`data source returned HTTP ${response.status}`);
+    return await response.json();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function buildOpenDataFallback(cityName) {
+  const geocodeBase = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(cityName) + "&count=10&format=json&language=";
+  let geocode = await fetchJson(geocodeBase + "zh");
+  if (!Array.isArray(geocode?.results) || !geocode.results.length) geocode = await fetchJson(geocodeBase + "en");
+  const place = (geocode?.results || []).slice().sort((a, b) => (b.population || 0) - (a.population || 0))[0];
+  if (!place) throw new Error("could not locate this city; try its Chinese or English name");
+
+  let wikiHost = "https://zh.wikipedia.org";
+  let geoUrl = wikiHost + "/w/api.php?format=json&origin=*&action=query&list=geosearch&gscoord=" + place.latitude + "%7C" + place.longitude + "&gsradius=10000&gslimit=50";
+  let geo = await fetchJson(geoUrl);
+  let nearby = geo?.query?.geosearch || [];
+  if (!nearby.length) {
+    wikiHost = "https://en.wikipedia.org";
+    geoUrl = wikiHost + "/w/api.php?format=json&origin=*&action=query&list=geosearch&gscoord=" + place.latitude + "%7C" + place.longitude + "&gsradius=10000&gslimit=50";
+    geo = await fetchJson(geoUrl);
+    nearby = geo?.query?.geosearch || [];
+  }
+  if (!nearby.length) throw new Error("no nearby encyclopedia landmarks were found");
+
+  const excluded = /station|railway|metro|bus stop|street|road|avenue|highway|district|neighborhood|suburb|line|disambiguation|siege|fire|war|revolution|olympic|accident|车站|地铁|公交|街道|公路|线路|行政区|消歧义|医院|学校|购物中心|商场|社区|住宅区|路口|站|站点|卫生院|大火|火灾|围城战|圍城|战争|革命|奥运会|事件|事故|纪念/i;
+  const candidates = nearby.filter((item) => !excluded.test(item.title));
+  const selected = (candidates.length >= 3 ? candidates : nearby).slice(0, 10);
+  const ids = selected.map((item) => item.pageid).join("|");
+  const detailUrl = wikiHost + "/w/api.php?format=json&origin=*&action=query&prop=extracts%7Cdescription&exintro=1&explaintext=1&exchars=500&pageids=" + ids;
+  const detail = await fetchJson(detailUrl);
+  const pages = detail?.query?.pages || {};
+  const spots = selected.map((item, index) => {
+    const page = pages[item.pageid] || {};
+    const title = String(item.title || "");
+    const description = String(page.extract || page.description || item.title || "").replace(/\s+/g, " ").slice(0, 360);
+    const category = /museum|gallery|博物馆|美术馆/i.test(title) ? "博物馆" : /temple|shrine|church|mosque|寺|庙|神社|教堂|清真寺/i.test(title) ? "宗教建筑" : /park|garden|公园|花园/i.test(title) ? "公园绿地" : /castle|palace|fort|城堡|宫|城墙/i.test(title) ? "历史建筑" : "城市地标";
+    const query = `${place.name} ${title} 拍照姿势`;
+    return {
+      id: `wiki_${item.pageid || index + 1}`, name: title, enName: title,
+      rating: "参考资料", duration: /museum|博物馆|gallery/i.test(title) ? "1.5–3 小时" : "约 1–2 小时",
+      ticket: "门票及预约：请查景点官方信息", tag: category,
+      highlight: description || `位于${place.name}附近的百科地标。建议出发前确认是否对外开放。`,
+      coords: { lat: finiteNumber(item.lat), lng: finiteNumber(item.lon) }, defaultSelected: false,
+      sourceUrl: `${wikiHost}/wiki/${encodeURIComponent(title.replace(/ /g, "_"))}`,
+      photoGuide: {
+        bestTime: "建议上午或日落前前往；具体开放时间请查官方公告",
+        cameraSpot: "选择不阻塞通行且允许拍摄的位置；遵循现场摄影规定。",
+        poses: [
+          { title: "地标同框", desc: "人物放在画面一侧，保留建筑轮廓与环境信息。", likesText: "查看搜索热度", searchQuery: query, refUrl: searchUrl(query) },
+          { title: "自然漫步", desc: "沿公共步道缓步前行，由同伴抓拍环境与人物。", likesText: "查看搜索热度", searchQuery: `${place.name} ${title} 旅行拍照`, refUrl: searchUrl(`${place.name} ${title} 旅行拍照`) }
+        ]
+      }
+    };
+  });
+
+  const foodSearchUrl = wikiHost + "/w/api.php?format=json&origin=*&action=query&list=search&srlimit=12&srsearch=" + encodeURIComponent(`${place.name} ${place.admin1 || place.country || ""} 特色菜 小吃`);
+  const foodSearch = await fetchJson(foodSearchUrl);
+  const foodResults = (foodSearch?.query?.search || []).filter((item) => { const title = String(item.title || ""); if (/film|album|song|novel|football|politics|election|culture|文化|航空|旅游|学院|车站|地铁|市$|省$|区$|县$/i.test(title)) return false; if ([place.name, place.admin1].filter(Boolean).some((name) => title.includes(name)) && !/菜|小吃|面|麵|饭|飯|餃|饺|包|粥|肉|饼|餅|酱|醬|汤|湯|烧|燒|火鍋|火锅|粽|卷|food|cuisine|dish|noodle|dumpling|rice|soup|meat|cake|pie|stew|roast/i.test(title)) return false; return /菜|小吃|面|麵|饭|飯|餃|饺|包|粥|肉|饼|餅|酱|醬|汤|湯|烧|燒|火鍋|火锅|粽|卷|food|cuisine|dish|noodle|dumpling|rice|soup|meat|cake|pie|stew|roast/i.test(title); }).slice(0, 5);
+  const foods = foodResults.map((item, index) => ({
+    id: `wiki_food_${index + 1}`, name: item.title, category: "本地菜系与小吃资料",
+    nearText: `${place.name}市区；请按所选景点查找附近门店`, price: "按店家菜单为准",
+    mustOrder: "查看当地菜单与当季供应", reason: "按当地菜系与小吃检索到的百科条目，可作寻找线索；具体菜品、价格及营业信息请向店家核实。"
+  }));
+  if (!foods.length) foods.push({
+    id: "local_food_search", name: `${place.name}本地料理与市场`, category: "当地饮食参考",
+    nearText: `${place.name}市区`, price: "按店家菜单为准", mustOrder: "到当地市场或餐馆查看当日菜单",
+    reason: "备用资料源未找到可靠店名；建议按景点附近搜索本地市场和传统料理，避免使用虚构店铺信息。"
+  });
+
+  return normalizeGuide({
+    city: `${place.name}${place.admin1 ? ` · ${place.admin1}` : ""}`,
+    country: place.country || "", currency: place.country_code === "CN" || place.country_code === "JP" ? "¥" : "",
+    centerCoords: { lat: finiteNumber(place.latitude), lng: finiteNumber(place.longitude) }, spots, foods
+  }, cityName);
 }
