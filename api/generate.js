@@ -1,5 +1,62 @@
 const SEARCH_BASE = "https://www.xiaohongshu.com/search_result?keyword=";
 
+const CITY_ALIASES = [
+  { aliases: ["罗马", "rome", "roma"], query: "Rome", country: "Italy" },
+  { aliases: ["新加坡", "singapore"], query: "Singapore", country: "Singapore" },
+  { aliases: ["西安", "xi'an", "xian"], query: "Xi'an", country: "China" },
+  { aliases: ["东京", "tokyo"], query: "Tokyo", country: "Japan" },
+  { aliases: ["巴黎", "paris"], query: "Paris", country: "France" },
+  { aliases: ["伦敦", "london"], query: "London", country: "United Kingdom" },
+  { aliases: ["纽约", "纽约市", "new york", "new york city"], query: "New York", country: "United States" },
+  { aliases: ["洛杉矶", "los angeles"], query: "Los Angeles", country: "United States" },
+  { aliases: ["旧金山", "san francisco"], query: "San Francisco", country: "United States" },
+  { aliases: ["首尔", "seoul"], query: "Seoul", country: "South Korea" },
+  { aliases: ["曼谷", "bangkok"], query: "Bangkok", country: "Thailand" },
+  { aliases: ["吉隆坡", "kuala lumpur"], query: "Kuala Lumpur", country: "Malaysia" },
+  { aliases: ["悉尼", "sydney"], query: "Sydney", country: "Australia" },
+  { aliases: ["墨尔本", "melbourne"], query: "Melbourne", country: "Australia" },
+  { aliases: ["大阪", "osaka"], query: "Osaka", country: "Japan" },
+  { aliases: ["京都", "kyoto"], query: "Kyoto", country: "Japan" },
+  { aliases: ["香港", "hong kong"], query: "Hong Kong", country: "Hong Kong" },
+  { aliases: ["台北", "taipei"], query: "Taipei", country: "Taiwan" },
+  { aliases: ["北京", "beijing"], query: "Beijing", country: "China" },
+  { aliases: ["上海", "shanghai"], query: "Shanghai", country: "China" },
+  { aliases: ["广州", "guangzhou"], query: "Guangzhou", country: "China" },
+  { aliases: ["深圳", "shenzhen"], query: "Shenzhen", country: "China" },
+  { aliases: ["成都", "chengdu"], query: "Chengdu", country: "China" },
+  { aliases: ["杭州", "hangzhou"], query: "Hangzhou", country: "China" },
+  { aliases: ["巴塞罗那", "barcelona"], query: "Barcelona", country: "Spain" },
+  { aliases: ["马德里", "madrid"], query: "Madrid", country: "Spain" },
+  { aliases: ["阿姆斯特丹", "amsterdam"], query: "Amsterdam", country: "Netherlands" },
+  { aliases: ["威尼斯", "venice"], query: "Venice", country: "Italy" },
+  { aliases: ["佛罗伦萨", "florence"], query: "Florence", country: "Italy" },
+  { aliases: ["米兰", "milan"], query: "Milan", country: "Italy" },
+  { aliases: ["布拉格", "prague"], query: "Prague", country: "Czechia" },
+  { aliases: ["伊斯坦布尔", "istanbul"], query: "Istanbul", country: "Türkiye" },
+  { aliases: ["开罗", "cairo"], query: "Cairo", country: "Egypt" },
+  { aliases: ["迪拜", "dubai"], query: "Dubai", country: "United Arab Emirates" },
+  { aliases: ["多伦多", "toronto"], query: "Toronto", country: "Canada" },
+  { aliases: ["温哥华", "vancouver"], query: "Vancouver", country: "Canada" },
+  { aliases: ["里斯本", "lisbon"], query: "Lisbon", country: "Portugal" },
+  { aliases: ["柏林", "berlin"], query: "Berlin", country: "Germany" },
+  { aliases: ["维也纳", "vienna"], query: "Vienna", country: "Austria" },
+  { aliases: ["雅典", "athens"], query: "Athens", country: "Greece" },
+  { aliases: ["河内", "hanoi"], query: "Hanoi", country: "Vietnam" },
+  { aliases: ["胡志明市", "ho chi minh city"], query: "Ho Chi Minh City", country: "Vietnam" },
+  { aliases: ["新德里", "new delhi"], query: "New Delhi", country: "India" },
+  { aliases: ["孟买", "mumbai"], query: "Mumbai", country: "India" },
+  { aliases: ["开普敦", "cape town"], query: "Cape Town", country: "South Africa" },
+  { aliases: ["墨西哥城", "mexico city"], query: "Mexico City", country: "Mexico" },
+  { aliases: ["圣保罗", "sao paulo", "são paulo"], query: "São Paulo", country: "Brazil" },
+  { aliases: ["里约热内卢", "rio de janeiro"], query: "Rio de Janeiro", country: "Brazil" },
+  { aliases: ["布宜诺斯艾利斯", "buenos aires"], query: "Buenos Aires", country: "Argentina" },
+  { aliases: ["奥克兰", "auckland"], query: "Auckland", country: "New Zealand" }
+];
+
+function normalizePlaceName(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -164,6 +221,26 @@ const FALLBACKS = {
       { id: "tk_food3", name: "涩谷立食荞麦面", category: "快速简餐", nearText: "涩谷站周边多店", price: "约 ¥500–1,200，按菜单为准", mustOrder: "天妇罗荞麦面或乌冬", reason: "出餐快、适合转场；注意站食店空间有限。" },
       { id: "tk_food4", name: "便利店饭团与炸鸡", category: "平价简餐", nearText: "全市便利店", price: "约 ¥300–900", mustOrder: "饭团、热食与季节甜品", reason: "适合赶车或预算餐；请在指定区域用餐并分类垃圾。" }
     ]
+  },
+  rome: {
+    city: "罗马 · Rome", country: "意大利", currency: "€", centerCoords: { lat: 41.9028, lng: 12.4964 },
+    spots: [
+      spot("rome_colosseum", "斗兽场、古罗马广场与帕拉蒂尼山", "Colosseum, Roman Forum & Palatine Hill", "3–4 小时", "联票与入场时段通常需提前预约；仅以斗兽场官方售票为准", "古罗马遗址", "三处遗址适合连游，建议预留半天；夏季无遮阴路段多，带水并穿防滑鞋。", { lat: 41.8902, lng: 12.4922 }, "开门首批或傍晚前；避开正午硬光", "从斗兽场外侧 Via Nicola Salvi 观景台取全景；进入遗址后仅在开放步道拍摄。", [makePose("拱门纵深", "站在开放步道边缘，以连续拱门作引导线。", "罗马斗兽场 拱门 拍照姿势"), makePose("遗址剪影", "傍晚让人物靠画面一侧，保留斗兽场外轮廓。", "罗马斗兽场 日落 拍照")]),
+      spot("rome_pantheon", "万神殿", "Pantheon", "45–75 分钟", "入内通常需购票；礼拜时段及预约规定以官方公告为准", "古典建筑", "留意周末/宗教活动安排；穹顶天窗会随天气改变室内光线。", { lat: 41.8986, lng: 12.4769 }, "上午较易避开广场人潮", "在 Piazza della Rotonda 广场外围取建筑正面，勿阻挡入口队伍。", [makePose("穹顶仰拍", "入内后站在边缘仰拍穹顶与天窗，遵守现场摄影规则。", "罗马万神殿 穹顶 拍照"), makePose("广场留影", "在广场边缘取半身像，让柱廊完整入镜。", "万神殿 罗马 旅行照")]),
+      spot("rome_trevi", "特雷维喷泉（许愿池）", "Trevi Fountain", "30–50 分钟", "广场免费；可能实施分时或人流管理，出发前查市政公告", "巴洛克喷泉", "热门时段常拥挤，清晨更好停留；不要下水或坐在喷泉边缘。", { lat: 41.9009, lng: 12.4833 }, "清晨；夜间灯光亮起后也适合拍摄", "站在广场边缘用广角拍完整雕塑群，勿在楼梯和人流出口停留。", [makePose("喷泉同框", "从侧边取景并留出雕塑层次，避开他人正面特写。", "特雷维喷泉 罗马 拍照姿势"), makePose("硬币回眸", "按当地习俗从肩后抛硬币，先确认周边空间安全。", "罗马许愿池 旅行拍照")]),
+      spot("rome_vatican", "梵蒂冈博物馆与西斯廷礼拜堂", "Vatican Museums & Sistine Chapel", "3–4 小时", "需购票并强烈建议官网预约；服装要求和闭馆日以官网为准", "世界级馆藏", "先确认开放日与入场时段；西斯廷礼拜堂内禁止拍照，遵从工作人员要求。", { lat: 41.9065, lng: 12.4536 }, "选择较早预约时段；馆内不使用闪光灯", "博物馆庭院可拍建筑细节；馆内仅在允许拍摄的展区取景。", [makePose("螺旋楼梯", "在允许拍照的位置从高处俯拍楼梯曲线，不堵塞通道。", "梵蒂冈博物馆 螺旋楼梯 拍照"), makePose("庭院建筑", "利用庭院拱廊形成框景，人物靠边站立。", "梵蒂冈博物馆 庭院 旅行照")]),
+      spot("rome_basilica", "圣彼得大教堂与圣彼得广场", "St. Peter's Basilica & Square", "1.5–3 小时", "教堂入内通常免费但需安检；登穹顶另收费，按官方信息确认", "宗教建筑", "入内须遵守着装要求并预留安检排队时间；礼拜期间保持安静。", { lat: 41.9022, lng: 12.4539 }, "清晨入场排队相对少；广场傍晚光线柔和", "广场柱廊外侧拍摄整体透视，留出礼拜和安检通道。", [makePose("柱廊对称", "从广场中心轴线拍摄柱廊，但不要停留在安检队列中。", "圣彼得广场 对称构图"), makePose("穹顶远景", "从广场开阔处将方尖碑与穹顶一起纳入画面。", "圣彼得大教堂 罗马 旅行照")]),
+      spot("rome_navona", "纳沃纳广场", "Piazza Navona", "45–90 分钟", "广场免费；教堂及展览开放情况另行确认", "广场与喷泉", "可与万神殿步行串联，广场餐厅价格差异较大，先看菜单再入座。", { lat: 41.8992, lng: 12.4731 }, "上午或日落前；午后广场人多", "从广场两端沿长轴拍三座喷泉与巴洛克立面。", [makePose("喷泉长轴", "沿广场长边取景，让喷泉和立面形成纵深。", "纳沃纳广场 喷泉 拍照"), makePose("街头生活", "在广场边缘抓拍艺人与建筑，不拍摄不愿入镜的人。", "纳沃纳广场 罗马 街拍")]),
+      spot("rome_trastevere", "特拉斯提弗列区", "Trastevere", "2–3 小时", "街区免费；教堂与餐饮消费另计", "老城街巷", "适合傍晚散步和晚餐；巷道铺石不平，穿舒适鞋并注意夜间返程路线。", { lat: 41.8895, lng: 12.4692 }, "傍晚蓝调时刻；晚餐前巷内相对好走", "在小广场或巷口靠边拍街景，尊重居民住宅与私人空间。", [makePose("巷道纵深", "沿街巷一侧拍摄暖色墙面和路面纹理。", "特拉斯提弗列 罗马 街拍"), makePose("黄昏漫步", "自然步行经过广场，由同伴抓拍环境人像。", "Trastevere Rome travel photo")])
+    ],
+    foods: [
+      { id: "rome_food1", name: "罗马式碳烤意面（Carbonara）", category: "罗马面食", nearText: "传统小餐馆；菜单上确认 guanciale 与 pecorino 配方", price: "约 €12–20，依餐馆菜单为准", mustOrder: "Carbonara", reason: "罗马经典面食之一；不要把奶油版当作传统配方，点单前查看菜单与价格。" },
+      { id: "rome_food2", name: "奶酪胡椒意面（Cacio e Pepe）", category: "罗马面食", nearText: "市中心 trattoria 常见", price: "约 €12–20，依餐馆菜单为准", mustOrder: "Cacio e Pepe", reason: "以羊奶酪和黑胡椒调味，适合想尝清爽但浓郁本地风味的旅客。" },
+      { id: "rome_food3", name: "番茄咸猪颊肉意面（Amatriciana）", category: "罗马面食", nearText: "罗马传统餐馆", price: "约 €12–20，依餐馆菜单为准", mustOrder: "Amatriciana", reason: "常见配料有番茄、guanciale 与 pecorino；不同店铺做法会有差异。" },
+      { id: "rome_food4", name: "炸饭团（Supplì）", category: "街头小吃", nearText: "披萨切片店与熟食店常见", price: "约 €2–5/个，依店家为准", mustOrder: "刚炸好的 supplì", reason: "外脆内软，适合午间快速垫餐；注意刚出锅的馅料很烫。" },
+      { id: "rome_food5", name: "罗马披萨切片（Pizza al taglio）", category: "烘焙简餐", nearText: "市区面包店与披萨切片店", price: "按重量计价，先确认单价再点", mustOrder: "当日现烤切片", reason: "方便边走边吃的本地简餐；购买前确认称重价格，勿在拥挤通道停留。" },
+      { id: "rome_food6", name: "罗马式小牛肉卷（Saltimbocca alla Romana）", category: "传统主菜", nearText: "传统 trattoria 常见，点单前查看当日菜单", price: "约 €18–28，依餐馆菜单为准", mustOrder: "Saltimbocca alla Romana", reason: "鼠尾草、火腿与小牛肉的经典组合；菜单与价格因餐馆而异。" }
+    ]
   }
 };
 
@@ -171,7 +248,8 @@ async function buildFallbackData(cityName, reason) {
   const aliases = [
     ["新加坡", ["新加坡", "singapore"]],
     ["西安", ["西安", "xian", "xi'an", "xi-an"]],
-    ["东京", ["东京", "tokyo"]]
+    ["东京", ["东京", "tokyo"]],
+    ["rome", ["罗马", "rome", "roma"]]
   ];
   const key = aliases.find(([, names]) => names.some((name) => cityName.toLowerCase().includes(name)))?.[0];
   if (key) {
@@ -214,19 +292,41 @@ async function fetchJson(url, timeoutMs = 6000) {
 }
 
 async function buildOpenDataFallback(cityName) {
-  const geocodeBase = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(cityName) + "&count=10&format=json&language=";
-  let geocode = await fetchJson(geocodeBase + "zh");
-  if (!Array.isArray(geocode?.results) || !geocode.results.length) geocode = await fetchJson(geocodeBase + "en");
-  const place = (geocode?.results || []).slice().sort((a, b) => (b.population || 0) - (a.population || 0))[0];
+  const normalizedInput = normalizePlaceName(cityName);
+  const alias = CITY_ALIASES.find((entry) => entry.aliases.some((name) => normalizePlaceName(name) === normalizedInput));
+  const pieces = cityName.split(/[，,]/).map((part) => part.trim()).filter(Boolean);
+  const requestedName = pieces[0] || cityName;
+  const countryHint = pieces.length > 1 ? pieces[pieces.length - 1] : alias?.country;
+  const searchName = alias?.query || requestedName;
+  const languages = alias ? ["en", "zh"] : ["zh", "en"];
+  const geocodeCandidates = [];
+  for (const language of languages) {
+    const geocodeUrl = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(searchName) + "&count=20&format=json&language=" + language;
+    const geocode = await fetchJson(geocodeUrl);
+    geocodeCandidates.push(...(geocode?.results || []));
+    if (geocodeCandidates.length && alias) break;
+  }
+  const normalizedSearch = normalizePlaceName(searchName);
+  const normalizedCountryHint = normalizePlaceName(countryHint);
+  const place = geocodeCandidates.map((candidate) => {
+    const candidateName = normalizePlaceName(candidate.name);
+    const candidateCountry = normalizePlaceName(candidate.country);
+    let score = Number(candidate.population || 0) / 1000000;
+    if (candidateName === normalizedSearch) score += 10000;
+    else if (candidateName.startsWith(normalizedSearch) || normalizedSearch.startsWith(candidateName)) score += 5000;
+    if (normalizedCountryHint && (candidateCountry === normalizedCountryHint || candidateCountry.includes(normalizedCountryHint))) score += 20000;
+    if (/^PPLC$/.test(candidate.feature_code || "")) score += 250;
+    return { candidate, score };
+  }).sort((a, b) => b.score - a.score)[0]?.candidate;
   if (!place) throw new Error("could not locate this city; try its Chinese or English name");
 
   let wikiHost = "https://zh.wikipedia.org";
-  let geoUrl = wikiHost + "/w/api.php?format=json&origin=*&action=query&list=geosearch&gscoord=" + place.latitude + "%7C" + place.longitude + "&gsradius=10000&gslimit=50";
+  let geoUrl = wikiHost + "/w/api.php?format=json&origin=*&action=query&list=geosearch&gscoord=" + place.latitude + "%7C" + place.longitude + "&gsradius=10000&gslimit=100";
   let geo = await fetchJson(geoUrl);
   let nearby = geo?.query?.geosearch || [];
   if (!nearby.length) {
     wikiHost = "https://en.wikipedia.org";
-    geoUrl = wikiHost + "/w/api.php?format=json&origin=*&action=query&list=geosearch&gscoord=" + place.latitude + "%7C" + place.longitude + "&gsradius=10000&gslimit=50";
+    geoUrl = wikiHost + "/w/api.php?format=json&origin=*&action=query&list=geosearch&gscoord=" + place.latitude + "%7C" + place.longitude + "&gsradius=10000&gslimit=100";
     geo = await fetchJson(geoUrl);
     nearby = geo?.query?.geosearch || [];
   }
@@ -283,3 +383,4 @@ async function buildOpenDataFallback(cityName) {
     centerCoords: { lat: finiteNumber(place.latitude), lng: finiteNumber(place.longitude) }, spots, foods
   }, cityName);
 }
+
