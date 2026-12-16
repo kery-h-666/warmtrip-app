@@ -25,7 +25,7 @@
     @media(max-width:850px){.welcome-art{width:min(88vw,660px);bottom:-390px}}
     @media(max-width:650px){.welcome{padding-top:58px;padding-bottom:300px}.welcome h1{font-size:clamp(43px,11vw,64px);line-height:1.25}.welcome-art{display:grid;width:min(112vw,600px);bottom:-min(35vw,190px);opacity:.78}.app-head h1{font-size:38px}}
     @media(max-width:420px){.welcome{padding-top:50px;padding-bottom:285px}.welcome h1{font-size:42px}.welcome-art{width:120vw;bottom:-145px}}
-  </style>
+    .welcome-art{pointer-events:auto;cursor:grab;touch-action:pan-y;z-index:1}.welcome-art:active{cursor:grabbing}.earth-globe{width:100%;height:100%;min-height:300px;position:relative}.earth-globe canvas{display:block;outline:none}.globe-caption{display:flex;align-items:center;gap:10px;right:8%;bottom:50%;color:#68645e;font-size:9px;letter-spacing:.16em;white-space:nowrap;pointer-events:none}.globe-caption i{display:block;width:26px;height:1px;background:#bd603c}.ticket-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ticket-link{color:#a84f31;font-size:11px;text-decoration:none}.ticket-link:hover{text-decoration:underline}@media(max-width:650px){.welcome-art{pointer-events:auto}.globe-caption{right:0;bottom:35%;gap:6px;font-size:7px}.earth-globe{min-height:260px}}\n  </style>
 </head>
 <body>
   <div class="shell">
@@ -55,29 +55,9 @@
           <button class="suggestion" type="button" data-city="Reykjavik">Reykjavik</button>
         </div>
       </div>
-      <div class="welcome-art" aria-hidden="true">
-        <svg class="earth" viewBox="0 0 800 800" role="presentation">
-          <defs>
-            <radialGradient id="earthShade" cx="37%" cy="28%" r="72%"><stop offset="0" stop-color="#f4ede2"/><stop offset=".58" stop-color="#e4d3bd"/><stop offset="1" stop-color="#c89b79"/></radialGradient>
-            <clipPath id="earthClip"><circle cx="400" cy="400" r="385"/></clipPath>
-          </defs>
-          <circle class="earth-glow" cx="400" cy="400" r="393" />
-          <circle class="earth-surface" cx="400" cy="400" r="385" />
-          <g clip-path="url(#earthClip)">
-            <g class="earth-grid">
-              <ellipse cx="400" cy="400" rx="378" ry="105"/><ellipse cx="400" cy="400" rx="381" ry="220"/><ellipse cx="400" cy="400" rx="383" ry="315"/>
-              <ellipse cx="400" cy="400" rx="112" ry="382"/><ellipse cx="400" cy="400" rx="230" ry="383"/><ellipse cx="400" cy="400" rx="320" ry="383"/>
-              <path d="M20 400h760M66 265c205 96 463 96 668 0M67 535c205-96 461-96 666 0"/>
-            </g>
-            <g class="earth-land">
-              <path d="M111 230l26-35 48-18 20-28 37 8 12 24 46 7 23 35-17 28-34 4-18 31-41-3-22 36-31-8-19-34-38-14-21-33zM285 333l34 11 22 28-10 28-25 9-12 41-26 15-12 54-22 31-19-40 9-47-20-37 18-45 23-34z"/>
-              <path d="M352 199l29-19 29 13 8 29-19 20-30-6-21-18zM390 259l42-17 42 13 19 27 37 5 23 28-14 30-37 2-17 27-22 4-10 34-25 7-10 39-28-13-18-41-32-26 8-43-19-30z"/>
-              <path d="M421 353l37-19 38 19 22 38-7 52-24 43-18 57-26 58-23 25-21-32 5-45-18-39 9-40-15-45 14-38zM522 228l38-24 57 8 22 28 59 7 30 35-15 31-54-7-34 24-45-15-21 18-44-23-33 5-16-40 29-20zM624 427l34-17 44 11 31 30-14 29-42 4-33-19-27-14z"/>
-            </g>
-            <path class="earth-route" d="M181 349c91-103 197-102 279-5s123 82 175 24"/>
-            <circle class="earth-point" cx="181" cy="349" r="4"/><circle class="earth-point" cx="460" cy="344" r="4"/><circle class="earth-point" cx="635" cy="368" r="4"/>
-          </g>
-        </svg>
+      <div class="welcome-art" aria-label="可拖动的3D地球，航线从中国江西南昌到意大利罗马">
+        <div id="earthGlobe" class="earth-globe" role="application" tabindex="0" aria-label="拖动旋转地球"></div>
+        <div class="globe-caption"><span>JIANGXI · NANCHANG</span><i></i><span>ROME · ITALY</span></div>
       </div>
     </main>
 
@@ -116,10 +96,37 @@
     </main>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.45.3/dist/globe.gl.min.js"></script>
   <script>
     const state={city:"",centerCoords:null,spots:[],foods:[],selectedIds:new Set(),days:null,planReady:false,loading:false,requestId:0,routeRequestId:0,routeStatus:"idle",routeData:null};
     const esc=(value)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
     const safeSearchUrl=(value)=>{try{const url=new URL(value);return url.protocol==="https:"&&url.hostname==="www.xiaohongshu.com"?url.href:"#"}catch{return "#"}};
+    function ticketSearchUrl(spot,city){return "https://www.google.com/search?q="+encodeURIComponent(`${spot.enName||spot.name} ${city} official ticket price`)}
+    (function initEarth(){
+      const host=document.getElementById("earthGlobe");
+      if(!host||typeof window.Globe!=="function")return;
+      const origin={lat:28.6829,lng:115.8582,name:"Nanchang, Jiangxi"};
+      const destination={lat:41.9028,lng:12.4964,name:"Rome, Italy"};
+      const globe=window.Globe()(host)
+        .globeImageUrl("https://cdn.jsdelivr.net/npm/three-globe@2.45.2/example/img/earth-blue-marble.jpg")
+        .bumpImageUrl("https://cdn.jsdelivr.net/npm/three-globe@2.45.2/example/img/earth-topology.png")
+        .backgroundColor("rgba(0,0,0,0)")
+        .showAtmosphere(true).atmosphereColor("#d79a72").atmosphereAltitude(0.12)
+        .showGraticules(false)
+        .pointsData([{...origin,color:"#bd603c"},{...destination,color:"#f2bd85"}])
+        .pointLat("lat").pointLng("lng").pointColor("color").pointRadius(0.24).pointAltitude(0.018)
+        .labelsData([{...origin,text:"NANCHANG"},{...destination,text:"ROME"}])
+        .labelLat("lat").labelLng("lng").labelText("text").labelColor(()=>"#fff8ed").labelSize(0.48).labelAltitude(0.025).labelIncludeDot(true)
+        .arcsData([{startLat:origin.lat,startLng:origin.lng,endLat:destination.lat,endLng:destination.lng}])
+        .arcStartLat("startLat").arcStartLng("startLng").arcEndLat("endLat").arcEndLng("endLng")
+        .arcColor(()=>["#f2bd85","#bd603c"]).arcAltitude(0.22).arcStroke(0.42)
+        .arcDashLength(0.38).arcDashGap(0.20).arcDashAnimateTime(4200)
+        .width(host.clientWidth||700).height(host.clientHeight||700);
+      globe.pointOfView({lat:35,lng:64,altitude:1.85},0);
+      const controls=globe.controls();controls.enableZoom=false;controls.autoRotate=true;controls.autoRotateSpeed=0.18;
+      if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)controls.autoRotate=false;
+      if("ResizeObserver" in window)new ResizeObserver(()=>globe.width(host.clientWidth).height(host.clientHeight)).observe(host);
+    })();
 
     function setLoading(city){
       state.loading=true;state.city=city;state.centerCoords=null;state.spots=[];state.foods=[];state.selectedIds.clear();state.days=null;state.planReady=false;state.routeData=null;state.routeStatus="idle";
@@ -195,7 +202,7 @@
       spots.innerHTML=state.loading?'<div class="empty">正在整理城市信息…</div>':!state.spots.length?'<div class="empty">暂时没有可显示的景点。请换用英文名称，或稍后再试。</div>':state.spots.map(spot=>{
         const checked=state.selectedIds.has(spot.id),photo=spot.photoGuide||{},poses=Array.isArray(photo.poses)?photo.poses:[];
         const poseHtml=poses.map(pose=>`<div class="pose-item"><div class="pose-copy"><strong>${esc(pose.title)}</strong>：${esc(pose.desc)}</div><a class="pose-link" href="${esc(safeSearchUrl(pose.refUrl))}" target="_blank" rel="noopener noreferrer">${esc(pose.likesText||"查看搜索热度")} · 拍照参考 ↗</a></div>`).join("");
-        return `<article class="card"><div class="spot-top"><label class="spot-check"><input type="checkbox" data-spot-id="${esc(spot.id)}" ${checked?"checked":""}><span>${esc(spot.name)}</span></label><span class="tag">${spot.rating&&spot.rating!=="参考资料"?`★ ${esc(spot.rating)}　`:""}${esc(spot.tag||"")}</span></div><div class="meta"><span>建议停留 ${esc(spot.duration||"待确认")}</span><span>门票 ${esc(spot.ticket||"以官方为准")}</span></div><p class="highlight">${esc(spot.highlight||"")}</p>${photo.bestTime||photo.cameraSpot||poseHtml?`<div class="photo-guide">${photo.bestTime?`<p class="photo-line"><strong>适合时间：</strong>${esc(photo.bestTime)}</p>`:""}${photo.cameraSpot?`<p class="photo-line"><strong>拍摄位置：</strong>${esc(photo.cameraSpot)}</p>`:""}${poseHtml}</div>`:""}</article>`;
+        return `<article class="card"><div class="spot-top"><label class="spot-check"><input type="checkbox" data-spot-id="${esc(spot.id)}" ${checked?"checked":""}><span>${esc(spot.name)}</span></label><span class="tag">${spot.rating&&spot.rating!=="参考资料"?`★ ${esc(spot.rating)}　`:""}${esc(spot.tag||"")}</span></div><div class="meta"><span>建议停留 ${esc(spot.duration||"待确认")}</span><span class="ticket-row"><span>门票：${esc(spot.ticket||"官方票价待核验")}</span><a class="ticket-link" href="${esc(spot.ticketUrl||ticketSearchUrl(spot,state.city))}" target="_blank" rel="noopener noreferrer">核对官方票价 ↗</a></span></div><p class="highlight">${esc(spot.highlight||"")}</p>${photo.bestTime||photo.cameraSpot||poseHtml?`<div class="photo-guide">${photo.bestTime?`<p class="photo-line"><strong>适合时间：</strong>${esc(photo.bestTime)}</p>`:""}${photo.cameraSpot?`<p class="photo-line"><strong>拍摄位置：</strong>${esc(photo.cameraSpot)}</p>`:""}${poseHtml}</div>`:""}</article>`;
       }).join("");
       document.getElementById("foodsList").innerHTML=state.loading?"":state.foods.map(food=>`<article class="card"><div class="food-name">${esc(food.name)} <span class="tag">· ${esc(food.price||"")}</span></div><div class="meta"><span>${esc(food.category||"")}</span><span>推荐尝试：${esc(food.mustOrder||"—")}</span><span>${esc(food.nearText||"")}</span></div><p class="highlight">${esc(food.reason||"")}</p></article>`).join("")||'<div class="empty">暂无本地饮食参考。</div>';
       const selected=state.spots.filter(spot=>state.selectedIds.has(spot.id)),preview=document.getElementById("itineraryPreview");
