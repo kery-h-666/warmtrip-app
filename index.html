@@ -3,105 +3,184 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#f4f2ec" />
-  <title>WarmTrip · 行程手账</title>
+  <meta name="theme-color" content="#f6f5f1" />
+  <meta name="description" content="WarmTrip — a quieter way to plan somewhere new." />
+  <title>WarmTrip — Enjoy your trip</title>
   <style>
-    :root{--bg:#f4f2ec;--surface:#fffefa;--text:#292b27;--muted:#74766e;--line:#e2dfd6;--accent:#58644f;--accent-soft:#edf0e8;--warning:#79643c;--warning-bg:#f7f2e5;--danger:#914d43}
-    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
-    .container{max-width:1120px;margin:auto;padding:28px 20px 64px}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;padding-bottom:20px;border-bottom:1px solid var(--line)}
-    .brand{font-size:21px;font-weight:650;letter-spacing:.1px}.sub,.muted{color:var(--muted);font-size:13px}.search-bar{display:flex;gap:8px;width:min(100%,470px)}input[type=text]{min-width:0;flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--text);font:inherit}
-    button{border:1px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:9px 13px;font:inherit;font-size:14px;cursor:pointer}button:hover{border-color:#9aa9a0}button:disabled{opacity:.55;cursor:wait}.primary{background:var(--accent);border-color:var(--accent);color:#fff}.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
-    .notice{display:none;margin-top:14px;padding:10px 13px;border:1px solid #eadbb5;border-radius:7px;background:var(--warning-bg);color:var(--warning);font-size:13px}.notice.error{border-color:#efc3bf;background:#fff3f2;color:var(--danger)}
-    .workflow{display:grid;grid-template-columns:1fr auto;gap:18px;align-items:center;margin:20px 0;padding:15px 16px;background:var(--surface);border:1px solid var(--line);border-radius:9px}.step-label{font-weight:620}.days-control{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:end}.days-control .sub{margin-right:3px}
-    .grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,.85fr);gap:22px;align-items:start}.section-title{font-size:16px;margin:0 0 12px;font-weight:650}.section-intro{margin:-6px 0 13px;color:var(--muted);font-size:13px}
-    .card,.day-block{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:15px 16px;margin-bottom:11px}.spot-top{display:flex;justify-content:space-between;align-items:start;gap:12px}.spot-check{display:flex;align-items:flex-start;gap:9px;font-weight:620;cursor:pointer}.spot-check input{margin:5px 0 0;accent-color:var(--accent);width:16px;height:16px}.tag{font-size:12px;color:var(--muted)}.meta{display:flex;flex-wrap:wrap;gap:6px 15px;margin-top:7px;color:var(--muted);font-size:12px}.highlight{font-size:13px;margin:9px 0 0;color:#404944}.photo-guide{border-top:1px solid var(--line);margin-top:11px;padding-top:9px;font-size:13px}.photo-line{margin:3px 0;color:#47514b}.pose-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:5px 0}.pose-copy{min-width:0}.pose-link{color:var(--accent);font-size:12px;text-decoration:none;white-space:nowrap}.pose-link:hover{text-decoration:underline}.foods{margin-top:24px}.food-name{font-weight:620}.day-block{padding:14px 16px}.day-title{font-weight:650;margin-bottom:7px}.day-spot{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #edf0ed;padding:7px 0;font-size:13px}.day-spot:last-child{border-bottom:0}.empty{padding:14px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:13px}.aside{position:sticky;top:16px}.selection-tools{display:flex;gap:12px;align-items:center;margin-bottom:11px}.text-button{border:0;background:none;color:var(--accent);padding:0;font-size:13px}.text-button:hover{text-decoration:underline;border:0}
-    @media(max-width:820px){.grid{grid-template-columns:1fr}.workflow{grid-template-columns:1fr}.days-control{justify-content:start}.aside{position:static}}
-    @media(max-width:540px){.container{padding:18px 13px 42px}.search-bar{max-width:none}.pose-item{display:block}.pose-link{display:inline-block;margin-top:2px}.day-spot{align-items:flex-start}}
+    :root{color-scheme:light;--canvas:#f6f5f1;--paper:#fff;--ink:#252720;--secondary:#77786f;--line:#e5e4de;--soft:#f0f0ea;--green:#53634e;--green-dark:#43523e;--warm:#96825f;--red:#8f4d43;--shadow:0 12px 36px rgba(32,35,27,.045)}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--canvas);color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+    button,input{font:inherit}button{cursor:pointer}.shell{max-width:1180px;margin:auto;padding:0 34px}.topbar{height:76px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}.brand{display:inline-flex;align-items:center;gap:11px;color:var(--ink);text-decoration:none;font-size:14px;font-weight:650;letter-spacing:.04em}.brand-mark{width:25px;height:25px;display:grid;place-items:center;border:1px solid #babeb2;border-radius:50%;color:var(--green);font-family:Georgia,serif;font-size:15px}.top-note{color:var(--secondary);font-size:12px;letter-spacing:.04em}
+    .welcome{min-height:calc(100svh - 77px);display:grid;grid-template-columns:1fr minmax(280px,420px);gap:70px;align-items:center;padding:72px 0 106px}.welcome-copy{max-width:630px}.eyebrow{font-size:11px;color:var(--green);font-weight:650;letter-spacing:.18em;text-transform:uppercase}.welcome h1{font:400 clamp(58px,9vw,100px)/.98 "Iowan Old Style",Baskerville,Georgia,serif;letter-spacing:-.055em;margin:25px 0 26px}.welcome h1 span{display:block;color:var(--green);font-style:italic}.welcome-copy p{max-width:440px;margin:0;color:#686a61;font-size:16px;line-height:1.85}.welcome-side{padding:28px 0}.search-title{font:400 19px/1.4 "Iowan Old Style",Georgia,serif;margin:0 0 15px}.search-box{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid #dcded5;border-radius:12px;padding:7px 8px 7px 16px;box-shadow:var(--shadow);transition:border-color .2s,box-shadow .2s}.search-box:focus-within{border-color:#9da795;box-shadow:0 0 0 4px rgba(83,99,78,.08)}.search-box input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);padding:7px 0}.search-box input::placeholder{color:#a0a198}.search-box button{flex:none;border:0;border-radius:8px;background:var(--green);color:white;padding:9px 15px;font-size:13px;transition:background .2s}.search-box button:hover{background:var(--green-dark)}.search-box button:disabled{opacity:.55;cursor:wait}.suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}.suggestion{border:1px solid var(--line);border-radius:999px;background:transparent;color:#64665d;padding:5px 11px;font-size:12px;transition:background .2s,border-color .2s}.suggestion:hover{background:white;border-color:#c7cabe}.quiet-note{margin-top:40px;padding-top:17px;border-top:1px solid var(--line);color:#8a8b82;font-size:12px;letter-spacing:.03em}
+    .welcome-art{position:relative;min-height:380px;display:grid;place-items:center}.orbit{width:min(100%,360px);aspect-ratio:1;border:1px solid #ddded6;border-radius:50%;display:grid;place-items:center;position:relative}.orbit:before,.orbit:after{content:"";position:absolute;border:1px solid #e7e6e0;border-radius:50%}.orbit:before{inset:11%}.orbit:after{inset:23%}.orbit-core{position:relative;z-index:1;width:34%;aspect-ratio:1;border-radius:50%;background:#ebece5;display:grid;place-items:center;color:var(--green);font:italic 38px Georgia,serif}.orbit-dot{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--green)}.orbit-dot.one{top:13%;right:22%}.orbit-dot.two{bottom:19%;left:14%;width:6px;height:6px;background:var(--warm)}.orbit-label{position:absolute;z-index:2;background:var(--canvas);padding:5px 9px;color:#77786f;font:italic 15px Georgia,serif}.orbit-label.a{top:22%;left:4%}.orbit-label.b{right:1%;bottom:23%}
+    .app{padding:35px 0 74px}.hidden{display:none!important}.app-head{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:22px}.app-kicker{font-size:11px;letter-spacing:.15em;text-transform:uppercase;color:var(--green);font-weight:650}.app-head h1{font:400 clamp(32px,5vw,48px)/1.1 "Iowan Old Style",Georgia,serif;letter-spacing:-.035em;margin:7px 0 4px}.app-sub{font-size:13px;color:var(--secondary)}.app-search{width:min(100%,380px)}.app-search .search-box{box-shadow:none;border-radius:10px}.notice{display:none;margin:0 0 18px;padding:11px 14px;border:1px solid #ddd8c9;border-radius:9px;background:#f2efe6;color:#706346;font-size:13px}.notice.error{border-color:#e6ceca;background:#f8eeec;color:var(--red)}.workflow{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;margin-bottom:25px;padding:17px 19px;background:var(--paper);border:1px solid var(--line);border-radius:12px}.step-label{font-size:14px;font-weight:620}.sub,.muted{color:var(--secondary);font-size:12px}.days-control{display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:flex-end}.days-control .sub{margin-right:4px}.days-control button{border:1px solid var(--line);border-radius:8px;background:white;color:#55574f;padding:7px 11px;font-size:12px}.days-control button:hover{border-color:#afb5a7}.days-control button.active{background:var(--soft);border-color:#aeb7a7;color:var(--green-dark);font-weight:650}.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(300px,.8fr);gap:28px;align-items:start}.section-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}.section-title{font:400 23px/1.3 "Iowan Old Style",Georgia,serif;margin:0}.section-intro{margin:0 0 14px;color:var(--secondary);font-size:12px}.selection-tools{display:flex;gap:13px;margin:0 0 12px}.text-button{border:0;background:none;color:var(--green);padding:0;font-size:12px}.text-button:hover{text-decoration:underline}.card,.day-block,.route-card{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:15px 16px;margin-bottom:10px;transition:border-color .16s,box-shadow .16s}.card:has(.spot-check input:checked){border-color:#b2bba9;box-shadow:0 3px 14px rgba(41,48,36,.035)}.spot-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.spot-check{display:flex;align-items:flex-start;gap:10px;font-weight:620;cursor:pointer}.spot-check input{margin:5px 0 0;accent-color:var(--green);width:16px;height:16px}.tag{font-size:11px;color:var(--secondary);text-align:right}.meta{display:flex;flex-wrap:wrap;gap:5px 14px;margin-top:7px;color:var(--secondary);font-size:11px}.highlight{font-size:13px;margin:9px 0 0;color:#505249}.photo-guide{border-top:1px solid #eeeee9;margin-top:11px;padding-top:9px;font-size:12px}.photo-line{margin:3px 0;color:#62645c}.pose-item{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:5px 0}.pose-copy{min-width:0}.pose-link,.map-link{color:var(--green);font-size:11px;text-decoration:none;white-space:nowrap}.pose-link:hover,.map-link:hover{text-decoration:underline}.foods{margin-top:28px}.food-name{font-weight:620}.aside{position:sticky;top:16px}.day-block{padding:14px 16px}.day-title{font-weight:650;margin-bottom:7px;font-size:13px}.day-spot{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #f0f0eb;padding:7px 0;font-size:12px}.day-spot:last-child{border:0}.empty{padding:17px;border:1px dashed #dbddd5;border-radius:10px;color:var(--secondary);font-size:12px}.route-card{margin-top:12px;padding:16px}.route-title{font:400 18px "Iowan Old Style",Georgia,serif;margin:0 0 3px}.route-caption{color:var(--secondary);font-size:11px;margin:0 0 12px}.route-leg{border-top:1px solid #eeeee9;padding:11px 0}.route-leg-head{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:600}.route-distance{white-space:nowrap;color:#64665d;font-weight:500}.route-advice{margin:5px 0;color:#6e7067;font-size:11px}.route-links{display:flex;gap:13px;flex-wrap:wrap}.route-link{color:var(--green);font-size:11px;text-decoration:none}.route-link:hover{text-decoration:underline}.food-name .tag{font-weight:400}.quiet-footnote{color:#909187;font-size:10px;margin:10px 0 0}.footer{padding:20px 0 27px;border-top:1px solid var(--line);color:#92938a;font-size:11px;display:flex;justify-content:space-between;gap:14px}.footer a{color:inherit;text-decoration:none}.footer a:hover{color:var(--green)}
+    @media(max-width:850px){.shell{padding:0 23px}.welcome{grid-template-columns:1fr minmax(250px,330px);gap:28px}.grid{grid-template-columns:minmax(0,1fr) 300px}.workflow{grid-template-columns:1fr}.days-control{justify-content:flex-start}.aside{position:static}}
+    @media(max-width:650px){.shell{padding:0 18px}.topbar{height:64px}.welcome{min-height:calc(100svh - 65px);grid-template-columns:1fr;gap:0;padding:70px 0 48px}.welcome h1{font-size:68px;margin:20px 0}.welcome-art{display:none}.welcome-side{padding:26px 0 0}.quiet-note{margin-top:27px}.app{padding-top:26px}.app-head{display:block}.app-search{margin-top:18px;width:100%}.grid{grid-template-columns:1fr;gap:27px}.workflow{padding:15px}.days-control{gap:6px}.days-control .sub{width:100%;margin:0 0 4px}.route-leg-head{align-items:flex-start}.footer{display:block}.footer span{display:block;margin:3px 0}}
+    @media(max-width:420px){.welcome h1{font-size:58px}.search-box{gap:5px;padding-left:12px}.search-box button{padding:8px 10px}.pose-item{display:block}.pose-link{display:inline-block;margin-top:3px}.spot-top{gap:8px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
-  <main class="container">
-    <header>
-      <div><div class="brand" id="cityTitle">WarmTrip · 行程手账</div><div class="sub" id="citySub">支持全球城市中英文搜索；先选景点，再安排天数</div></div>
-      <form class="search-bar" id="searchForm"><input id="cityInput" type="text" placeholder="试试罗马、巴黎、开罗、圣保罗或 Rome" value="新加坡" aria-label="目的地城市"/><button class="primary" type="submit">获取景点</button></form>
+  <div class="shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="WarmTrip home"><span class="brand-mark">w</span><span>WARMTRIP</span></a>
+      <span class="top-note">A quieter way to travel</span>
     </header>
-    <div class="notice" id="noticeBar" role="status"></div>
-    <section class="workflow" aria-label="行程规划步骤">
-      <div><div class="step-label">第 1 步：勾选景点 <span class="sub" id="selectedCount">（已选 0 个）</span></div><div class="sub" id="stepHint">选好想去的地点后，再设置天数。</div></div>
-      <div class="days-control"><span class="sub">第 2 步：确定天数</span><button type="button" class="day-btn" data-days="1">1 天</button><button type="button" class="day-btn" data-days="2">2 天</button><button type="button" class="day-btn" data-days="3">3 天</button><button type="button" class="day-btn" data-days="4">4 天</button><button type="button" id="autoDaysBtn">按已选景点自动定天数</button></div>
-    </section>
-    <div class="grid">
-      <section><h2 class="section-title">候选景点</h2><p class="section-intro">勾选或取消地点；拍照参考链接会按关键词打开搜索结果。</p><div class="selection-tools"><button type="button" class="text-button" id="selectAllBtn">全选</button><button type="button" class="text-button" id="clearBtn">清空</button></div><div id="spotsList"></div><section class="foods"><h2 class="section-title">地道美食参考</h2><div id="foodsList"></div></section></section>
-      <aside class="aside"><h2 class="section-title">每日行程预览</h2><div id="itineraryPreview"><div class="empty">先勾选景点，再选择 1–4 天或自动定天数。</div></div></aside>
-    </div>
-  </main>
+
+    <main id="welcomeView" class="welcome">
+      <div class="welcome-copy">
+        <div class="eyebrow">A travel journal, made for you</div>
+        <h1>Enjoy <span>your trip.</span></h1>
+        <p>从一座城市开始。挑选想去的地方，看看它们之间的距离，再慢慢把旅程排成自己的节奏。</p>
+        <div class="quiet-note">No fixed destination. Just somewhere new.</div>
+      </div>
+      <div class="welcome-side">
+        <h2 class="search-title">Where would you like to go?</h2>
+        <form class="search-box" id="homeSearchForm">
+          <input id="homeCityInput" type="text" placeholder="输入城市中文名或 English name" autocomplete="off" aria-label="搜索全球城市" />
+          <button type="submit">开始探索 <span aria-hidden="true">↗</span></button>
+        </form>
+        <div class="suggestions" aria-label="目的地灵感">
+          <button class="suggestion" type="button" data-city="罗马">罗马</button>
+          <button class="suggestion" type="button" data-city="巴黎">巴黎</button>
+          <button class="suggestion" type="button" data-city="东京">东京</button>
+          <button class="suggestion" type="button" data-city="开罗">开罗</button>
+          <button class="suggestion" type="button" data-city="内罗毕">内罗毕</button>
+          <button class="suggestion" type="button" data-city="Reykjavik">Reykjavik</button>
+        </div>
+      </div>
+      <div class="welcome-art" aria-hidden="true">
+        <div class="orbit"><span class="orbit-dot one"></span><span class="orbit-dot two"></span><span class="orbit-label a">somewhere</span><span class="orbit-label b">to remember</span><div class="orbit-core">w</div></div>
+      </div>
+    </main>
+
+    <main id="appView" class="app hidden">
+      <section class="app-head">
+        <div>
+          <div class="app-kicker">Your next chapter</div>
+          <h1 id="cityTitle">目的地</h1>
+          <div class="app-sub" id="citySub">全球城市攻略参考</div>
+        </div>
+        <form class="search-box app-search" id="workspaceSearchForm">
+          <input id="workspaceCityInput" type="text" placeholder="搜索另一座城市" autocomplete="off" aria-label="搜索另一座城市" />
+          <button type="submit" aria-label="搜索">搜索</button>
+        </form>
+      </section>
+      <div class="notice" id="noticeBar" role="status"></div>
+      <section class="workflow" aria-label="行程规划步骤">
+        <div><div class="step-label">01　选择你想去的地方 <span class="sub" id="selectedCount">· 已选 0 个</span></div><div class="sub" id="stepHint">勾选景点后，可查看点间距离与交通建议。</div></div>
+        <div class="days-control"><span class="sub">02　安排天数</span><button type="button" class="day-btn" data-days="1">1 天</button><button type="button" class="day-btn" data-days="2">2 天</button><button type="button" class="day-btn" data-days="3">3 天</button><button type="button" class="day-btn" data-days="4">4 天</button><button type="button" id="autoDaysBtn">自动安排</button></div>
+      </section>
+      <div class="grid">
+        <section>
+          <div class="section-head"><h2 class="section-title">Places to go</h2><span class="muted">候选景点</span></div>
+          <p class="section-intro">勾选或取消景点；票价与开放时间请以官方信息为准。</p>
+          <div class="selection-tools"><button type="button" class="text-button" id="selectAllBtn">全选</button><button type="button" class="text-button" id="clearBtn">清空</button></div>
+          <div id="spotsList"></div>
+          <section class="foods"><div class="section-head"><h2 class="section-title">A taste of here</h2><span class="muted">当地饮食参考</span></div><div id="foodsList"></div></section>
+        </section>
+        <aside class="aside">
+          <div class="section-head"><h2 class="section-title">Your itinerary</h2><span class="muted">每日预览</span></div>
+          <div id="itineraryPreview"><div class="empty">勾选景点并确定天数后，这里会生成每日安排。</div></div>
+          <section class="route-card" id="routePanel"><h3 class="route-title">Between places</h3><p class="route-caption">勾选至少两个景点后，查看点间距离与省钱交通建议。</p><div class="empty">尚未选择路线。</div></section>
+        </aside>
+      </div>
+    </main>
+    <footer class="footer"><span>WARMTRIP · A travel journal</span><span>Distances are estimates. Local transit details open in Maps.</span></footer>
+  </div>
+
   <script>
-    const state={city:"新加坡",spots:[],foods:[],selectedIds:new Set(),days:null,planReady:false,loading:false,requestId:0};
-    const esc=(v)=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-    const safeUrl=(value)=>{try{const u=new URL(value);return u.protocol==="https:"&&u.hostname==="www.xiaohongshu.com"?u.href:"#"}catch{return "#"}};
+    const state={city:"",spots:[],foods:[],selectedIds:new Set(),days:null,planReady:false,loading:false,requestId:0,routeRequestId:0,routeStatus:"idle",routeData:null};
+    const esc=(value)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+    const safeSearchUrl=(value)=>{try{const url=new URL(value);return url.protocol==="https:"&&url.hostname==="www.xiaohongshu.com"?url.href:"#"}catch{return "#"}};
 
+    function setLoading(city){
+      state.loading=true;state.city=city;state.spots=[];state.foods=[];state.selectedIds.clear();state.days=null;state.planReady=false;state.routeData=null;state.routeStatus="idle";
+      document.getElementById("welcomeView").classList.add("hidden");document.getElementById("appView").classList.remove("hidden");
+      document.getElementById("cityTitle").textContent=city;document.getElementById("citySub").textContent="正在为这座城市整理旅行灵感…";
+      const notice=document.getElementById("noticeBar");notice.className="notice";notice.style.display="none";
+    }
     async function loadCity(city){
-      const id=++state.requestId,btn=document.querySelector('#searchForm button'),notice=document.getElementById('noticeBar');
-      state.loading=true;state.city=city;state.spots=[];state.foods=[];state.selectedIds=new Set();state.days=null;state.planReady=false;
-      document.getElementById('cityTitle').textContent=`${city} · 正在获取景点`;document.getElementById('citySub').textContent="正在查询攻略，稍等片刻…";
-      notice.className="notice";notice.style.display="none";btn.disabled=true;btn.textContent="加载中…";render();
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+      const id=++state.requestId;setLoading(city);render();
+      const buttons=document.querySelectorAll(".search-box button");buttons.forEach(button=>{button.disabled=true;button.dataset.label=button.textContent;button.textContent="查找中";});
+      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
       try{
-        const res=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({city}),signal:controller.signal});
-        const data=await res.json();if(id!==state.requestId)return;
-        if(!res.ok)throw new Error(data.error||`请求失败（${res.status}）`);
+        const response=await fetch("/api/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({city}),signal:controller.signal});
+        const data=await response.json();if(id!==state.requestId)return;
+        if(!response.ok)throw new Error(data.error||`请求失败（${response.status}）`);
         if(!Array.isArray(data.spots)||!Array.isArray(data.foods))throw new Error("接口返回的数据结构不完整");
-        state.city=data.city||city;state.spots=data.spots;state.foods=data.foods;
-        state.selectedIds=new Set(state.spots.filter(s=>s.defaultSelected).map(s=>s.id));
-        document.getElementById('cityTitle').textContent=state.city;
-        document.getElementById('citySub').textContent=[data.country,data.currency?`货币 ${data.currency}`:""].filter(Boolean).join(" · ")||"候选景点与本地美食参考";
-        if(data.fallbackNotice){notice.style.display="block";notice.textContent=data.fallbackNotice;}
-      }catch(err){
+        state.city=data.city||city;state.spots=data.spots;state.foods=data.foods;state.selectedIds=new Set(state.spots.filter(spot=>spot.defaultSelected).map(spot=>spot.id));
+        document.getElementById("cityTitle").textContent=state.city;document.getElementById("citySub").textContent=[data.country,data.currency?`货币 ${data.currency}`:""].filter(Boolean).join(" · ")||"全球城市旅行参考";
+        if(data.fallbackNotice){const notice=document.getElementById("noticeBar");notice.style.display="block";notice.textContent=data.fallbackNotice;}
+      }catch(error){
         if(id!==state.requestId)return;
-        state.spots=[];state.foods=[];state.selectedIds.clear();document.getElementById('cityTitle').textContent=city;
-        document.getElementById('citySub').textContent="暂时无法载入该城市攻略";notice.className="notice error";notice.style.display="block";
-        notice.textContent=`${err.name==="AbortError"?"请求超时":err.message}。请检查 Vercel 接口部署状态后重试。`;
-      }finally{clearTimeout(timer);if(id===state.requestId){state.loading=false;btn.disabled=false;btn.textContent="获取景点";render();}}
+        state.spots=[];state.foods=[];state.selectedIds.clear();document.getElementById("citySub").textContent="暂时无法获取这个目的地";
+        const notice=document.getElementById("noticeBar");notice.className="notice error";notice.style.display="block";notice.textContent=`${error.name==="AbortError"?"查询超时":error.message}。请尝试城市的英文名称或稍后重试。`;
+      }finally{
+        clearTimeout(timer);
+        if(id===state.requestId){state.loading=false;buttons.forEach(button=>{button.disabled=false;button.textContent=button.dataset.label||"搜索";});render();}
+      }
     }
-
+    function currentCity(){return state.city||document.getElementById("cityTitle").textContent||"";}
     function allocateByDay(spots,days){
-      const buckets=Array.from({length:days},()=>[]);let totals=Array(days).fill(0);
-      spots.forEach((spot,index)=>{
-        const remaining=spots.length-index,emptyDays=totals.filter((_,i)=>buckets[i].length===0).length;
-        let target;
-        if(remaining<=emptyDays)target=totals.findIndex((_,i)=>buckets[i].length===0);
-        else target=totals.indexOf(Math.min(...totals));
-        buckets[target].push(spot);totals[target]+=durationHours(spot.duration);
-      });return buckets;
+      const buckets=Array.from({length:days},()=>[]),totals=Array(days).fill(0);
+      spots.forEach((spot,index)=>{const remaining=spots.length-index,emptyDays=buckets.filter(day=>day.length===0).length;let target;if(remaining<=emptyDays)target=buckets.findIndex(day=>day.length===0);else target=totals.indexOf(Math.min(...totals));buckets[target].push(spot);totals[target]+=durationHours(spot.duration);});return buckets;
     }
-    function durationHours(value){
-      const text=String(value||"");if(text.includes("半天"))return 4;
-      const n=parseFloat(text.replace(",","."));if(!Number.isFinite(n))return 1.5;
-      return /分钟|min/i.test(text)?n/60:n;
+    function durationHours(value){const text=String(value||"");if(text.includes("半天"))return 4;const match=text.match(/\d+(?:\.\d+)?/);const number=match?Number(match[0]):1.5;return /分钟|min/i.test(text)?number/60:number;}
+    function haversine(a,b){const rad=value=>value*Math.PI/180,dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng),x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;return 6371000*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
+    function formatDistance(meters){return meters<1000?`${Math.max(1,Math.round(meters/10)*10)} 米`:`${(meters/1000).toFixed(1)} 公里`;}
+    function mapsDirectionsUrl(from,to,mode){const origin=encodeURIComponent(`${from.lat},${from.lng}`),destination=encodeURIComponent(`${to.lat},${to.lng}`);return `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=${mode}`;}
+    function renderRoute(selected){
+      const panel=document.getElementById("routePanel");
+      if(selected.length<2){panel.innerHTML='<h3 class="route-title">Between places</h3><p class="route-caption">勾选至少两个景点后，查看点间距离与省钱交通建议。</p><div class="empty">尚未选择路线。</div>';return;}
+      if(state.routeStatus==="loading"){panel.innerHTML='<h3 class="route-title">Between places</h3><p class="route-caption">正在计算所选景点之间的路程…</p><div class="empty">正在查询地图路网。</div>';return;}
+      const legs=state.routeData?.legs||selected.slice(1).map((spot,index)=>({fromIndex:index,toIndex:index+1,distanceMeters:haversine(selected[index].coords||{},spot.coords||{}),straightDistanceMeters:haversine(selected[index].coords||{},spot.coords||{}),roadDistanceAvailable:false}));
+      const total=legs.reduce((sum,leg)=>sum+Number(leg.straightDistanceMeters||leg.distanceMeters||0),0),source=state.routeData?.distanceSource||"Straight-line estimate";
+      const legHtml=legs.map((leg,index)=>{
+        const from=selected[index],to=selected[index+1],direct=Number(leg.straightDistanceMeters||leg.distanceMeters||0),road=Number(leg.distanceMeters||direct),walk=direct<=1400,mode=walk?"walking":"transit";
+        const advice=walk?`短距离步行更省心，约 ${Math.max(1,Math.round(direct*1.25/78))} 分钟（步行估算）。`:`建议优先查公交或地铁，通常比打车省；实际线路、班次和票价以当地交通信息为准。`;
+        return `<div class="route-leg"><div class="route-leg-head"><span>${esc(from.name)} <span class="muted">→</span> ${esc(to.name)}</span><span class="route-distance">直线 ${esc(formatDistance(direct))}</span></div><p class="route-advice">${leg.roadDistanceAvailable?`道路 ${esc(formatDistance(road))} · `:""}${advice}</p><div class="route-links"><a class="route-link" href="${mapsDirectionsUrl(from.coords||{},to.coords||{},mode)}" target="_blank" rel="noopener noreferrer">${walk?"打开步行路线":"查公交 / 地铁与票价"} ↗</a><a class="route-link" href="${mapsDirectionsUrl(from.coords||{},to.coords||{},"driving")}" target="_blank" rel="noopener noreferrer">查看驾车路线 ↗</a></div></div>`;
+      }).join("");
+      const sourceText=source==="OpenStreetMap road network"?"道路距离来自 OpenStreetMap 路网":"路网暂不可用，仅显示直线估算";
+      panel.innerHTML=`<h3 class="route-title">Between places</h3><p class="route-caption">按当前勾选顺序串联 · 直线合计 ${esc(formatDistance(total))}</p>${legHtml}<p class="quiet-footnote">${esc(sourceText)}。道路距离按驾车路网估算，不等同于步行或公交里程；地图链接会显示当地可用路线与票价。</p>`;
+    }
+    async function updateRoute(){
+      const id=++state.routeRequestId,selected=state.spots.filter(spot=>state.selectedIds.has(spot.id));
+      if(selected.length<2){state.routeStatus="idle";state.routeData=null;render();return;}
+      state.routeStatus="loading";render();
+      try{
+        const response=await fetch("/api/route",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({points:selected.map(spot=>spot.coords)})});
+        const data=await response.json();if(!response.ok)throw new Error(data.error||"路线计算失败");
+        if(id!==state.routeRequestId)return;state.routeData=data;
+      }catch{
+        if(id!==state.routeRequestId)return;state.routeData={distanceSource:"Straight-line estimate",legs:selected.slice(1).map((spot,index)=>{const distance=haversine(selected[index].coords||{},spot.coords||{});return{fromIndex:index,toIndex:index+1,distanceMeters:distance,straightDistanceMeters:distance,roadDistanceAvailable:false};})};
+      }
+      state.routeStatus="ready";render();
     }
     function render(){
-      document.getElementById('selectedCount').textContent=`（已选 ${state.selectedIds.size} 个）`;
-      document.querySelectorAll('.day-btn').forEach(b=>b.classList.toggle('active',Number(b.dataset.days)===state.days));
-      document.getElementById('stepHint').textContent=state.selectedIds.size?"已选地点会按顺序和游玩时长分配到每天。":"选好想去的地点后，再设置天数。";
-      const spotsEl=document.getElementById('spotsList');
-      spotsEl.innerHTML=state.loading?'<div class="empty">正在查询目的地…</div>':!state.spots.length?'<div class="empty">没有可显示的景点。可以重试，或检查 API 密钥及配额。</div>':state.spots.map(s=>{
-        const checked=state.selectedIds.has(s.id),photo=s.photoGuide||{},poses=Array.isArray(photo.poses)?photo.poses:[];
-        const poseHtml=poses.map(p=>`<div class="pose-item"><div class="pose-copy"><strong>${esc(p.title)}</strong>：${esc(p.desc)}</div><a class="pose-link" href="${esc(safeUrl(p.refUrl))}" target="_blank" rel="noopener noreferrer">${esc(p.likesText||"查看搜索热度")} · 搜索参考 ↗</a></div>`).join("");
-        return `<article class="card"><div class="spot-top"><label class="spot-check"><input type="checkbox" data-spot-id="${esc(s.id)}" ${checked?"checked":""}><span>${esc(s.name)}</span></label><span class="tag">${s.rating?`★ ${esc(s.rating)}`:""}${s.tag?` · ${esc(s.tag)}`:""}</span></div><div class="meta"><span>时长：${esc(s.duration||"待确认")}</span><span>门票：${esc(s.ticket||"以官方为准")}</span></div><p class="highlight">${esc(s.highlight||"")}</p>${photo.bestTime||photo.cameraSpot||poseHtml?`<div class="photo-guide">${photo.bestTime?`<p class="photo-line"><strong>建议时间：</strong>${esc(photo.bestTime)}</p>`:""}${photo.cameraSpot?`<p class="photo-line"><strong>参考机位：</strong>${esc(photo.cameraSpot)}</p>`:""}${poseHtml}</div>`:""}</article>`;
+      document.getElementById("selectedCount").textContent=`· 已选 ${state.selectedIds.size} 个`;
+      document.querySelectorAll(".day-btn").forEach(button=>button.classList.toggle("active",Number(button.dataset.days)===state.days));
+      document.getElementById("stepHint").textContent=state.selectedIds.size>=2?"已生成景点间距离与省钱交通建议。":state.selectedIds.size?"再选一个景点，即可计算点间距离。":"勾选景点后，可查看点间距离与交通建议。";
+      const spots=document.getElementById("spotsList");
+      spots.innerHTML=state.loading?'<div class="empty">正在整理城市信息…</div>':!state.spots.length?'<div class="empty">暂时没有可显示的景点。请换用英文名称，或稍后再试。</div>':state.spots.map(spot=>{
+        const checked=state.selectedIds.has(spot.id),photo=spot.photoGuide||{},poses=Array.isArray(photo.poses)?photo.poses:[];
+        const poseHtml=poses.map(pose=>`<div class="pose-item"><div class="pose-copy"><strong>${esc(pose.title)}</strong>：${esc(pose.desc)}</div><a class="pose-link" href="${esc(safeSearchUrl(pose.refUrl))}" target="_blank" rel="noopener noreferrer">${esc(pose.likesText||"查看搜索热度")} · 拍照参考 ↗</a></div>`).join("");
+        return `<article class="card"><div class="spot-top"><label class="spot-check"><input type="checkbox" data-spot-id="${esc(spot.id)}" ${checked?"checked":""}><span>${esc(spot.name)}</span></label><span class="tag">${spot.rating&&spot.rating!=="参考资料"?`★ ${esc(spot.rating)}　`:""}${esc(spot.tag||"")}</span></div><div class="meta"><span>建议停留 ${esc(spot.duration||"待确认")}</span><span>门票 ${esc(spot.ticket||"以官方为准")}</span></div><p class="highlight">${esc(spot.highlight||"")}</p>${photo.bestTime||photo.cameraSpot||poseHtml?`<div class="photo-guide">${photo.bestTime?`<p class="photo-line"><strong>适合时间：</strong>${esc(photo.bestTime)}</p>`:""}${photo.cameraSpot?`<p class="photo-line"><strong>拍摄位置：</strong>${esc(photo.cameraSpot)}</p>`:""}${poseHtml}</div>`:""}</article>`;
       }).join("");
-      const foodsEl=document.getElementById('foodsList');foodsEl.innerHTML=state.loading?"":state.foods.map(f=>`<article class="card"><div class="food-name">${esc(f.name)} <span class="tag">· ${esc(f.price||"")}</span></div><div class="meta"><span>${esc(f.category||"")}</span><span>必点：${esc(f.mustOrder||"-")}</span><span>${esc(f.nearText||"")}</span></div><p class="highlight">${esc(f.reason||"")}</p></article>`).join("")||'<div class="empty">暂无美食参考。</div>';
-      const preview=document.getElementById('itineraryPreview'),selected=state.spots.filter(s=>state.selectedIds.has(s.id));
-      if(!selected.length){preview.innerHTML='<div class="empty">请先勾选至少 1 个景点。</div>';return;}
-      if(!state.planReady||!state.days){preview.innerHTML='<div class="empty">已选 '+selected.length+' 个景点。选择游玩天数，或点击“按已选景点自动定天数”，即可生成每日安排。</div>';return;}
-      const buckets=allocateByDay(selected,state.days);preview.innerHTML=buckets.map((list,i)=>`<section class="day-block"><div class="day-title">第 ${i+1} 天 <span class="muted">· ${list.length} 个景点</span></div>${list.length?list.map((s,j)=>`<div class="day-spot"><span>${j+1}. ${esc(s.name)}</span><span class="muted">${esc(s.duration||"")}</span></div>`).join(""):'<div class="muted">当天暂无景点</div>'}</section>`).join("");
+      document.getElementById("foodsList").innerHTML=state.loading?"":state.foods.map(food=>`<article class="card"><div class="food-name">${esc(food.name)} <span class="tag">· ${esc(food.price||"")}</span></div><div class="meta"><span>${esc(food.category||"")}</span><span>推荐尝试：${esc(food.mustOrder||"—")}</span><span>${esc(food.nearText||"")}</span></div><p class="highlight">${esc(food.reason||"")}</p></article>`).join("")||'<div class="empty">暂无本地饮食参考。</div>';
+      const selected=state.spots.filter(spot=>state.selectedIds.has(spot.id)),preview=document.getElementById("itineraryPreview");
+      if(!selected.length)preview.innerHTML='<div class="empty">先勾选想去的地点，再安排每天的节奏。</div>';
+      else if(!state.planReady||!state.days)preview.innerHTML=`<div class="empty">已选 ${selected.length} 个地点。选择天数或点击“自动安排”，生成每日预览。</div>`;
+      else preview.innerHTML=allocateByDay(selected,state.days).map((day,index)=>`<section class="day-block"><div class="day-title">Day ${index+1} <span class="muted">· ${day.length} 个地点</span></div>${day.length?day.map((spot,spotIndex)=>`<div class="day-spot"><span>${spotIndex+1}. ${esc(spot.name)}</span><span class="muted">${esc(spot.duration||"")}</span></div>`).join(""):'<div class="muted">留一点自由时间</div>'}</section>`).join("");
+      renderRoute(selected);
     }
-    document.getElementById('spotsList').addEventListener('change',e=>{const input=e.target.closest('[data-spot-id]');if(!input)return;const id=input.dataset.spotId;if(input.checked)state.selectedIds.add(id);else state.selectedIds.delete(id);state.planReady=false;state.days=null;render();});
-    document.querySelectorAll('.day-btn').forEach(b=>b.addEventListener('click',()=>{if(!state.selectedIds.size)return;state.days=Number(b.dataset.days);state.planReady=true;render();}));
-    document.getElementById('autoDaysBtn').addEventListener('click',()=>{if(!state.selectedIds.size)return;const selected=state.spots.filter(s=>state.selectedIds.has(s.id));const hours=selected.reduce((sum,s)=>sum+durationHours(s.duration),0);state.days=Math.max(1,Math.min(4,Math.ceil(hours/7)));state.planReady=true;render();});
-    document.getElementById('selectAllBtn').addEventListener('click',()=>{state.selectedIds=new Set(state.spots.map(s=>s.id));state.planReady=false;state.days=null;render();});
-    document.getElementById('clearBtn').addEventListener('click',()=>{state.selectedIds.clear();state.planReady=false;state.days=null;render();});
-    document.getElementById('searchForm').addEventListener('submit',e=>{e.preventDefault();const city=document.getElementById('cityInput').value.trim();if(city)loadCity(city);});
-    render();loadCity(state.city);
+    document.getElementById("spotsList").addEventListener("change",event=>{const input=event.target.closest("[data-spot-id]");if(!input)return;if(input.checked)state.selectedIds.add(input.dataset.spotId);else state.selectedIds.delete(input.dataset.spotId);state.planReady=false;state.days=null;state.routeData=null;updateRoute();});
+    document.querySelectorAll(".day-btn").forEach(button=>button.addEventListener("click",()=>{if(!state.selectedIds.size)return;state.days=Number(button.dataset.days);state.planReady=true;render();}));
+    document.getElementById("autoDaysBtn").addEventListener("click",()=>{if(!state.selectedIds.size)return;const selected=state.spots.filter(spot=>state.selectedIds.has(spot.id));state.days=Math.max(1,Math.min(4,Math.ceil(selected.reduce((sum,spot)=>sum+durationHours(spot.duration),0)/7)));state.planReady=true;render();});
+    document.getElementById("selectAllBtn").addEventListener("click",()=>{state.selectedIds=new Set(state.spots.map(spot=>spot.id));state.planReady=false;state.days=null;state.routeData=null;updateRoute();});
+    document.getElementById("clearBtn").addEventListener("click",()=>{state.selectedIds.clear();state.planReady=false;state.days=null;state.routeData=null;updateRoute();});
+    document.getElementById("homeSearchForm").addEventListener("submit",event=>{event.preventDefault();const city=document.getElementById("homeCityInput").value.trim();if(city)loadCity(city);});
+    document.getElementById("workspaceSearchForm").addEventListener("submit",event=>{event.preventDefault();const city=document.getElementById("workspaceCityInput").value.trim();if(city)loadCity(city);});
+    document.querySelectorAll("[data-city]").forEach(button=>button.addEventListener("click",()=>loadCity(button.dataset.city)));
   </script>
 </body>
 </html>
