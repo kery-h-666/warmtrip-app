@@ -25,7 +25,7 @@
     @media(max-width:850px){.welcome-art{width:min(88vw,660px);bottom:-390px}}
     @media(max-width:650px){.welcome{padding-top:58px;padding-bottom:300px}.welcome h1{font-size:clamp(43px,11vw,64px);line-height:1.25}.welcome-art{display:grid;width:min(112vw,600px);bottom:-min(35vw,190px);opacity:.78}.app-head h1{font-size:38px}}
     @media(max-width:420px){.welcome{padding-top:50px;padding-bottom:285px}.welcome h1{font-size:42px}.welcome-art{width:120vw;bottom:-145px}}
-    .welcome-art{display:block;pointer-events:auto;cursor:grab;touch-action:pan-y;z-index:1}.welcome-art:active{cursor:grabbing}.earth-globe{width:100%;height:100%;min-width:0;max-width:100%;min-height:300px;position:relative;overflow:hidden}.earth-globe canvas{display:block;outline:none}.globe-caption{display:flex;align-items:center;gap:10px;right:8%;bottom:50%;color:#68645e;font-size:9px;letter-spacing:.16em;white-space:nowrap;pointer-events:none}.globe-caption i{display:block;width:26px;height:1px;background:#bd603c}.ticket-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ticket-link{color:#a84f31;font-size:11px;text-decoration:none}.ticket-link:hover{text-decoration:underline}@media(max-width:850px){.welcome-art{width:min(68vw,520px);bottom:-230px;opacity:.9}.globe-caption{bottom:50%}}@media(max-width:650px){.welcome-art{width:min(108vw,420px);bottom:-135px;pointer-events:auto}.globe-caption{right:0;bottom:43%;gap:6px;font-size:7px}.earth-globe{min-height:260px}}\n  </style>
+    .welcome-art{display:block;pointer-events:auto;cursor:grab;touch-action:pan-y;z-index:1}.welcome-art:active{cursor:grabbing}.earth-globe{width:100%;height:100%;min-width:0;max-width:100%;min-height:300px;position:relative;overflow:hidden}.earth-globe canvas{display:block;outline:none}.globe-caption{display:flex;align-items:center;gap:10px;right:8%;bottom:50%;color:#68645e;font-size:9px;letter-spacing:.16em;white-space:nowrap;pointer-events:none}.globe-caption i{display:block;width:26px;height:1px;background:#bd603c}.ticket-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.ticket-link{color:#a84f31;font-size:11px;text-decoration:none}.ticket-link:hover{text-decoration:underline}@media(max-width:850px){.welcome-art{width:min(68vw,520px);bottom:-230px;opacity:.9}.globe-caption{bottom:50%}}@media(max-width:650px){.welcome-art{width:min(108vw,420px);bottom:-135px;pointer-events:auto}.globe-caption{right:0;bottom:43%;gap:6px;font-size:7px}.earth-globe{min-height:260px}}\n    .welcome-art{pointer-events:auto;cursor:zoom-in;touch-action:pan-y;z-index:1;overflow:visible}.welcome-art:active{cursor:grabbing}.earth-globe{width:100%;height:100%;min-width:0;max-width:100%;min-height:300px;position:relative;overflow:hidden}.earth-globe canvas{display:block;outline:none;filter:sepia(.62) saturate(.50) hue-rotate(342deg) brightness(1.08) contrast(.88);transition:filter .45s ease}.earth-globe.earth-static{background:radial-gradient(circle at 35% 30%,#f3e8d8 0,#e2cdb6 64%,#bb8d70 100%);border-radius:50%;box-shadow:inset -24px -16px 54px rgba(107,74,55,.22),0 12px 36px rgba(107,74,55,.10)}.earth-callout{position:absolute;z-index:3;right:7%;bottom:47%;padding:5px 9px;border:1px solid rgba(179,143,115,.35);border-radius:999px;background:rgba(247,245,240,.86);color:#665c52;font-size:9px;letter-spacing:.04em;pointer-events:none;backdrop-filter:blur(8px)}.earth-callout span{color:#bd603c;margin-left:4px}.earth-back{position:absolute;z-index:4;top:26px;right:28px;border:1px solid var(--line);border-radius:999px;background:rgba(247,245,240,.92);color:var(--ink);padding:8px 13px;font-size:12px}.earth-back:hover{border-color:#bd603c;color:#a84f31}.welcome-art.is-open{position:fixed;inset:0;left:0;bottom:auto;width:100vw;height:100dvh;max-width:none;aspect-ratio:auto;transform:none;display:grid;place-items:center;overflow:hidden;background:var(--canvas);z-index:30;cursor:grab;touch-action:none}.welcome-art.is-open:active{cursor:grabbing}.welcome-art.is-open .earth-globe{width:min(86vw,86dvh);height:min(86vw,86dvh);max-width:86vw;max-height:86dvh;min-height:0}.welcome-art.is-open .earth-globe canvas{filter:none}.welcome-art.is-open .earth-callout{display:none}body.earth-open{overflow:hidden}@media(max-width:850px){.welcome-art{width:min(68vw,520px);bottom:-230px}.welcome-art.is-open{width:100vw;height:100dvh;bottom:auto}.welcome-art.is-open .earth-globe{width:min(92vw,78dvh);height:min(92vw,78dvh);max-width:92vw;max-height:78dvh}}@media(max-width:650px){.welcome-art{width:min(108vw,420px);bottom:-135px}.welcome-art.is-open{width:100vw;height:100dvh;bottom:auto}.welcome-art.is-open .earth-globe{width:94vw;height:94vw;max-width:94vw;max-height:74dvh;min-height:0}.earth-callout{right:4%;bottom:48%;font-size:8px}.earth-back{top:18px;right:18px}}@media(prefers-reduced-motion:reduce){.earth-globe canvas{transition:none}}  </style>
 </head>
 <body>
   <div class="shell">
@@ -55,9 +55,10 @@
           <button class="suggestion" type="button" data-city="Reykjavik">Reykjavik</button>
         </div>
       </div>
-      <div class="welcome-art" aria-label="可拖动的3D地球，航线从中国江西南昌到意大利罗马">
-        <div id="earthGlobe" class="earth-globe" role="application" tabindex="0" aria-label="拖动旋转地球"></div>
-        <div class="globe-caption"><span>JIANGXI · NANCHANG</span><i></i><span>ROME · ITALY</span></div>
+      <div class="welcome-art" id="earthExperience" role="button" tabindex="0" aria-label="点按进入可交互地球，进入后可拖动旋转" aria-expanded="false">
+        <div id="earthGlobe" class="earth-globe" aria-hidden="true"></div>
+        <div class="earth-callout" id="earthCallout" aria-hidden="true">点按进入地球 <span>↗</span></div>
+        <button type="button" id="earthBack" class="earth-back hidden" aria-label="返回封面">返回封面</button>
       </div>
     </main>
 
@@ -98,34 +99,32 @@
 
   <script src="https://cdn.jsdelivr.net/npm/globe.gl@2.45.3/dist/globe.gl.min.js"></script>
   <script>
-    const state={city:"",centerCoords:null,spots:[],foods:[],selectedIds:new Set(),days:null,planReady:false,loading:false,requestId:0,routeRequestId:0,routeStatus:"idle",routeData:null};
+    const state={city:"",country:"",centerCoords:null,spots:[],foods:[],selectedIds:new Set(),days:null,planReady:false,loading:false,requestId:0,routeRequestId:0,routeStatus:"idle",routeData:null};
     const esc=(value)=>String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
     const safeSearchUrl=(value)=>{try{const url=new URL(value);return url.protocol==="https:"&&url.hostname==="www.xiaohongshu.com"?url.href:"#"}catch{return "#"}};
-    function ticketSearchUrl(spot,city){return "https://www.google.com/search?q="+encodeURIComponent(`${spot.enName||spot.name} ${city} official ticket price`)}
+    function ticketSearchUrl(spot,city){return "https://www.bing.com/search?q="+encodeURIComponent(`${spot.enName||spot.name} ${city} official ticket price`)}
     (function initEarth(){
-      const host=document.getElementById("earthGlobe");
-      if(!host||typeof window.Globe!=="function")return;
-      const origin={lat:28.6829,lng:115.8582,name:"Nanchang, Jiangxi"};
-      const destination={lat:41.9028,lng:12.4964,name:"Rome, Italy"};
+      const experience=document.getElementById("earthExperience"),host=document.getElementById("earthGlobe"),back=document.getElementById("earthBack");
+      if(!experience||!host||typeof window.Globe!=="function"){if(host)host.classList.add("earth-static");return;}
       const globe=window.Globe()(host)
         .globeImageUrl("https://cdn.jsdelivr.net/npm/three-globe@2.45.2/example/img/earth-blue-marble.jpg")
         .bumpImageUrl("https://cdn.jsdelivr.net/npm/three-globe@2.45.2/example/img/earth-topology.png")
         .backgroundColor("rgba(0,0,0,0)")
         .showAtmosphere(true).atmosphereColor("#d79a72").atmosphereAltitude(0.12)
         .showGraticules(false)
-        .pointsData([{...origin,color:"#bd603c"},{...destination,color:"#f2bd85"}])
-        .pointLat("lat").pointLng("lng").pointColor("color").pointRadius(0.24).pointAltitude(0.018)
-        .labelsData([{...origin,text:"NANCHANG"},{...destination,text:"ROME"}])
-        .labelLat("lat").labelLng("lng").labelText("text").labelColor(()=>"#fff8ed").labelSize(0.48).labelAltitude(0.025).labelIncludeDot(true)
-        .arcsData([{startLat:origin.lat,startLng:origin.lng,endLat:destination.lat,endLng:destination.lng}])
-        .arcStartLat("startLat").arcStartLng("startLng").arcEndLat("endLat").arcEndLng("endLng")
-        .arcColor(()=>["#f2bd85","#bd603c"]).arcAltitude(0.22).arcStroke(0.42)
-        .arcDashLength(0.38).arcDashGap(0.20).arcDashAnimateTime(4200)
-        .width(host.clientWidth||700).height(host.clientHeight||700);
-      globe.pointOfView({lat:35,lng:64,altitude:1.85},0);
-      const controls=globe.controls();controls.enableZoom=false;controls.autoRotate=true;controls.autoRotateSpeed=0.18;
+        .width(host.clientWidth||520).height(host.clientHeight||520);
+      globe.pointOfView({lat:18,lng:8,altitude:1.9},0);
+      const controls=globe.controls();controls.enableZoom=false;controls.autoRotate=true;controls.autoRotateSpeed=0.16;
       if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)controls.autoRotate=false;
       if("ResizeObserver" in window)new ResizeObserver(()=>globe.width(host.clientWidth).height(host.clientHeight)).observe(host);
+      const closeEarth=()=>{experience.classList.remove("is-open");experience.setAttribute("aria-expanded","false");back.classList.add("hidden");document.body.classList.remove("earth-open");controls.enableZoom=false;requestAnimationFrame(()=>globe.width(host.clientWidth).height(host.clientHeight));};
+      const openEarth=()=>{if(experience.classList.contains("is-open"))return;experience.classList.add("is-open");experience.setAttribute("aria-expanded","true");back.classList.remove("hidden");document.body.classList.add("earth-open");controls.enableZoom=true;requestAnimationFrame(()=>globe.width(host.clientWidth).height(host.clientHeight));};
+      let down=null,ignoreClickUntil=0;
+      experience.addEventListener("pointerdown",event=>{down=[event.clientX,event.clientY]});
+      experience.addEventListener("pointerup",event=>{if(down&&Math.hypot(event.clientX-down[0],event.clientY-down[1])>8)ignoreClickUntil=Date.now()+500;down=null});
+      experience.addEventListener("click",event=>{if(event.target===back||Date.now()<ignoreClickUntil)return;openEarth()});
+      back.addEventListener("click",event=>{event.stopPropagation();closeEarth()});
+      experience.addEventListener("keydown",event=>{if(event.key==="Escape"&&experience.classList.contains("is-open")){event.preventDefault();closeEarth()}else if((event.key==="Enter"||event.key===" ")&&!experience.classList.contains("is-open")){event.preventDefault();openEarth()}});
     })();
 
     function setLoading(city){
@@ -143,7 +142,7 @@
         const data=await response.json();if(id!==state.requestId)return;
         if(!response.ok)throw new Error(data.error||`请求失败（${response.status}）`);
         if(!Array.isArray(data.spots)||!Array.isArray(data.foods))throw new Error("接口返回的数据结构不完整");
-        state.city=data.city||city;state.centerCoords=data.centerCoords||null;state.spots=data.spots;state.foods=data.foods;state.selectedIds=new Set(state.spots.filter(spot=>spot.defaultSelected).map(spot=>spot.id));
+        state.city=data.city||city;state.country=data.country||"";state.centerCoords=data.centerCoords||null;state.spots=data.spots;state.foods=data.foods;state.selectedIds=new Set(state.spots.filter(spot=>spot.defaultSelected).map(spot=>spot.id));
         document.getElementById("cityTitle").textContent=state.city;document.getElementById("citySub").textContent=[data.country,data.currency?`货币 ${data.currency}`:""].filter(Boolean).join(" · ")||"全球城市旅行参考";
         if(data.fallbackNotice){const notice=document.getElementById("noticeBar");notice.style.display="block";notice.textContent=data.fallbackNotice;}
       }catch(error){
@@ -164,7 +163,7 @@
     function haversine(a,b){const rad=value=>value*Math.PI/180,dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng),x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;return 6371000*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));}
     function formatDistance(meters){return meters<1000?`${Math.max(1,Math.round(meters/10)*10)} 米`:`${(meters/1000).toFixed(1)} 公里`;}
     function formatCoordinate(value,positive,negative){const number=Number(value);return Number.isFinite(number)?`${Math.abs(number).toFixed(4)}° ${number>=0?positive:negative}`:"";}
-    function mapsDirectionsUrl(from,to,mode){const origin=encodeURIComponent(`${from.lat},${from.lng}`),destination=encodeURIComponent(`${to.lat},${to.lng}`);return `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=${mode}`;}
+    function mapsDirectionsUrl(from,to,mode){if(state.country==="中国"||state.country.toLowerCase()==="china"){const amapMode=mode==="walking"?"walk":mode==="transit"?"bus":"car",origin=encodeURIComponent(`${from.lng},${from.lat},${from.name||""}`),destination=encodeURIComponent(`${to.lng},${to.lat},${to.name||""}`);return `https://uri.amap.com/navigation?from=${origin}&to=${destination}&mode=${amapMode}&coordinate=wgs84&callnative=0`}const origin=encodeURIComponent(`${from.lat},${from.lng}`),destination=encodeURIComponent(`${to.lat},${to.lng}`);return `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}&travelmode=${mode}`;}
     function renderRoute(selected){
       const panel=document.getElementById("routePanel");
       if(selected.length<2){panel.innerHTML='<h3 class="route-title">Between places</h3><p class="route-caption">勾选至少两个景点后，查看点间距离与省钱交通建议。</p><div class="empty">尚未选择路线。</div>';return;}
@@ -202,7 +201,7 @@
       spots.innerHTML=state.loading?'<div class="empty">正在整理城市信息…</div>':!state.spots.length?'<div class="empty">暂时没有可显示的景点。请换用英文名称，或稍后再试。</div>':state.spots.map(spot=>{
         const checked=state.selectedIds.has(spot.id),photo=spot.photoGuide||{},poses=Array.isArray(photo.poses)?photo.poses:[];
         const poseHtml=poses.map(pose=>`<div class="pose-item"><div class="pose-copy"><strong>${esc(pose.title)}</strong>：${esc(pose.desc)}</div><a class="pose-link" href="${esc(safeSearchUrl(pose.refUrl))}" target="_blank" rel="noopener noreferrer">${esc(pose.likesText||"查看搜索热度")} · 拍照参考 ↗</a></div>`).join("");
-        return `<article class="card"><div class="spot-top"><label class="spot-check"><input type="checkbox" data-spot-id="${esc(spot.id)}" ${checked?"checked":""}><span>${esc(spot.name)}</span></label><span class="tag">${spot.rating&&spot.rating!=="参考资料"?`★ ${esc(spot.rating)}　`:""}${esc(spot.tag||"")}</span></div><div class="meta"><span>建议停留 ${esc(spot.duration||"待确认")}</span><span class="ticket-row"><span>门票：${esc(spot.ticket||"官方票价待核验")}</span><a class="ticket-link" href="${esc(spot.ticketUrl||ticketSearchUrl(spot,state.city))}" target="_blank" rel="noopener noreferrer">核对官方票价 ↗</a></span></div><p class="highlight">${esc(spot.highlight||"")}</p>${photo.bestTime||photo.cameraSpot||poseHtml?`<div class="photo-guide">${photo.bestTime?`<p class="photo-line"><strong>适合时间：</strong>${esc(photo.bestTime)}</p>`:""}${photo.cameraSpot?`<p class="photo-line"><strong>拍摄位置：</strong>${esc(photo.cameraSpot)}</p>`:""}${poseHtml}</div>`:""}</article>`;
+        return `<article class="card"><div class="spot-top"><label class="spot-check"><input type="checkbox" data-spot-id="${esc(spot.id)}" ${checked?"checked":""}><span>${esc(spot.name)}</span></label><span class="tag">${spot.rating&&spot.rating!=="参考资料"?`★ ${esc(spot.rating)}　`:""}${esc(spot.tag||"")}</span></div><div class="meta"><span>建议停留 ${esc(spot.duration||"待确认")}</span><span class="ticket-row"><span>门票：${esc(spot.ticket||"官方票价待核验")}</span><a class="ticket-link" href="${esc(spot.ticketUrl||ticketSearchUrl(spot,state.city))}" target="_blank" rel="noopener noreferrer">查询官方票价 ↗</a></span></div><p class="highlight">${esc(spot.highlight||"")}</p>${photo.bestTime||photo.cameraSpot||poseHtml?`<div class="photo-guide">${photo.bestTime?`<p class="photo-line"><strong>适合时间：</strong>${esc(photo.bestTime)}</p>`:""}${photo.cameraSpot?`<p class="photo-line"><strong>拍摄位置：</strong>${esc(photo.cameraSpot)}</p>`:""}${poseHtml}</div>`:""}</article>`;
       }).join("");
       document.getElementById("foodsList").innerHTML=state.loading?"":state.foods.map(food=>`<article class="card"><div class="food-name">${esc(food.name)} <span class="tag">· ${esc(food.price||"")}</span></div><div class="meta"><span>${esc(food.category||"")}</span><span>推荐尝试：${esc(food.mustOrder||"—")}</span><span>${esc(food.nearText||"")}</span></div><p class="highlight">${esc(food.reason||"")}</p></article>`).join("")||'<div class="empty">暂无本地饮食参考。</div>';
       const selected=state.spots.filter(spot=>state.selectedIds.has(spot.id)),preview=document.getElementById("itineraryPreview");
