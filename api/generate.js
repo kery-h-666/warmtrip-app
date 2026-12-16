@@ -308,7 +308,7 @@ async function buildOpenDataFallback(cityName) {
   }
   const normalizedSearch = normalizePlaceName(searchName);
   const normalizedCountryHint = normalizePlaceName(countryHint);
-  const place = geocodeCandidates.map((candidate) => {
+  let place = geocodeCandidates.map((candidate) => {
     const candidateName = normalizePlaceName(candidate.name);
     const candidateCountry = normalizePlaceName(candidate.country);
     let score = Number(candidate.population || 0) / 1000000;
@@ -318,6 +318,21 @@ async function buildOpenDataFallback(cityName) {
     if (/^PPLC$/.test(candidate.feature_code || "")) score += 250;
     return { candidate, score };
   }).sort((a, b) => b.score - a.score)[0]?.candidate;
+  if (!place) {
+    const nominatimUrl = "https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&accept-language=zh-CN&limit=5&q=" + encodeURIComponent(cityName);
+    const osmPlaces = await fetchJson(nominatimUrl, 8000);
+    const osmPlace = Array.isArray(osmPlaces) ? osmPlaces.sort((a, b) => Number(b.importance || 0) - Number(a.importance || 0))[0] : null;
+    if (osmPlace) {
+      const address = osmPlace.address || {};
+      place = {
+        name: osmPlace.name || address.city || address.town || address.village || cityName,
+        country: String(address.country || "").split(";")[0],
+        admin1: String(address.state || address.region || address.county || "").split(";")[0],
+        country_code: String(address.country_code || "").toUpperCase(),
+        latitude: Number(osmPlace.lat), longitude: Number(osmPlace.lon), population: 0
+      };
+    }
+  }
   if (!place) throw new Error("could not locate this city; try its Chinese or English name");
 
   let wikiHost = "https://zh.wikipedia.org";
@@ -332,9 +347,18 @@ async function buildOpenDataFallback(cityName) {
   }
   if (!nearby.length) throw new Error("no nearby encyclopedia landmarks were found");
 
-  const excluded = /station|railway|metro|bus stop|street|road|avenue|highway|district|neighborhood|suburb|line|disambiguation|siege|fire|war|revolution|olympic|accident|车站|地铁|公交|街道|公路|线路|行政区|消歧义|医院|学校|购物中心|商场|社区|住宅区|路口|站|站点|卫生院|大火|火灾|围城战|圍城|战争|革命|奥运会|事件|事故|纪念/i;
-  const candidates = nearby.filter((item) => !excluded.test(item.title));
-  const selected = (candidates.length >= 3 ? candidates : nearby).slice(0, 10);
+  const excluded = /station|railway|railroad|metro|bus stop|street|road|avenue|highway|district|neighborhood|suburb|line|disambiguation|siege|fire|war|revolution|olympic|accident|association|central bank|headquarters|company|football club|university|hospital|airport|shopping mall|hotel|embassy|office|bureau|agency|united nations|attack|terrorism|bombing|massacre|murder|shooting|assassination|crash|incident|disaster|county|province|prefecture|region|ward|slum|车站|地铁|公交|街道|公路|线路|铁路|鐵路|行政区|行政區|消歧义|医院|学校|购物中心|商场|社区|住宅区|路口|站|站点|卫生院|大火|火灾|围城战|圍城|战争|革命|奥运会|事件|事故|袭击|襲擊|恐怖|爆炸|炸弹|爆炸案|屠杀|空难|谋杀|刺杀|协会|協會|銀行|银行|总部|公司|办事处|辦事處|联合国|聯合國|足球俱乐部|大学|郡|縣|县|省|州|机场|贫民窟|貧民窟/i;
+  const attractionSignal = /museum|palace|temple|cathedral|church|mosque|castle|fort|memorial|monument|tower|park|garden|plaza|square|bridge|theatre|theater|gallery|library|market|opera|aquarium|zoo|waterfall|beach|mountain|cave|old town|historic|heritage|ruins|parliament buildings|博物馆|公园|寺|教堂|教会|清真寺|城堡|纪念碑|广场|塔|桥|花园|宫|古城|遗址|大教堂|市场|美术馆|剧院|歌剧院|动物园|水族馆|陵|瀑布|沙滩|海滩|古迹|议会大厦/i;
+  const candidates = nearby.filter((item) => {
+    const title = normalizePlaceName(item.title);
+    return !excluded.test(item.title) && title !== normalizePlaceName(place.name) && title !== normalizePlaceName(place.country) && title !== normalizePlaceName(place.admin1);
+  });
+  const selected = candidates.slice().sort((a, b) => {
+    const aScore = (attractionSignal.test(a.title) ? 1000 : 0) - Number(a.dist || 0) / 1000;
+    const bScore = (attractionSignal.test(b.title) ? 1000 : 0) - Number(b.dist || 0) / 1000;
+    return bScore - aScore;
+  }).slice(0, 10);
+  if (!selected.length) selected.push(...nearby.slice(0, 10));
   const ids = selected.map((item) => item.pageid).join("|");
   const detailUrl = wikiHost + "/w/api.php?format=json&origin=*&action=query&prop=extracts%7Cdescription&exintro=1&explaintext=1&exchars=500&pageids=" + ids;
   const detail = await fetchJson(detailUrl);
@@ -371,6 +395,47 @@ async function buildOpenDataFallback(cityName) {
     nearText: `${place.name}市区；请按所选景点查找附近门店`, price: "按店家菜单为准",
     mustOrder: "查看当地菜单与当季供应", reason: "按当地菜系与小吃检索到的百科条目，可作寻找线索；具体菜品、价格及营业信息请向店家核实。"
   }));
+  const cuisineByCountry = {
+    IS: ["冰岛羊肉汤 Kjötsúpa", "冰岛热狗 Pylsa", "Skyr 冰岛酸奶"],
+    KE: ["Nyama choma 烤肉", "Ugali 玉米糊", "Sukuma wiki 炒羽衣甘蓝"],
+    FR: ["法式洋葱汤", "可颂与法棍", "可丽饼 Crêpe"],
+    IT: ["当地手工意面", "披萨与烩饭", "Gelato 意式冰淇淋"],
+    GB: ["Fish and chips 炸鱼薯条", "英式早餐", "Scones 奶油司康"],
+    US: ["当地 BBQ 烤肉", "区域风味汉堡", "农夫市集时令甜点"],
+    CA: ["Poutine 肉汁奶酪薯条", "枫糖点心", "当地熏肉三明治"],
+    MX: ["Tacos 墨西哥玉米饼", "Tamales 玉米粽", "Pozole 玉米炖汤"],
+    BR: ["Feijoada 黑豆炖肉", "Pão de queijo 芝士面包", "Açaí 巴西莓碗"],
+    AR: ["Asado 烤肉", "Empanadas 馅饼", "Dulce de leche 焦糖奶酱甜点"],
+    JP: ["当地拉面", "寿司与海鲜丼", "季节和果子"],
+    CN: ["当地面食", "地方小吃", "时令家常菜"],
+    KR: ["韩式烤肉", "拌饭 Bibimbap", "街头年糕 Tteokbokki"],
+    TH: ["Pad Thai 泰式炒河粉", "冬阴功汤", "芒果糯米饭"],
+    VN: ["Phở 越南河粉", "Bánh mì 越南法棍", "越南春卷"],
+    IN: ["当地咖喱与烤饼", "Biryani 香料饭", "Masala dosa 香料薄饼"],
+    SG: ["海南鸡饭", "叻沙 Laksa", "沙爹 Satay"],
+    MY: ["椰浆饭 Nasi lemak", "叻沙 Laksa", "沙爹 Satay"],
+    TR: ["烤肉 Döner/Kebab", "土耳其烤肉串", "Baklava 果仁蜜饼"],
+    EG: ["Koshari 埃及杂烩饭", "Ful medames 蚕豆", "埃及烤饼"],
+    ZA: ["Bunny chow 咖喱面包", "Braai 南非烧烤", "Bobotie 香料肉派"],
+    AU: ["肉派 Meat pie", "Flat white 澳白咖啡", "Lamington 巧克力椰丝蛋糕"],
+    NZ: ["Hāngī 毛利土炉料理", "Fish and chips 炸鱼薯条", "Pavlova 蛋白霜甜点"],
+    DE: ["德国香肠", "椒盐卷饼 Brezel", "当地啤酒馆传统菜"],
+    ES: ["Tapas 西班牙小食", "Paella 海鲜饭", "Churros 吉事果"],
+    PT: ["Pastel de nata 葡式蛋挞", "Bacalhau 鳕鱼料理", "烤沙丁鱼"],
+    GR: ["Moussaka 穆萨卡", "Souvlaki 希腊烤肉串", "希腊沙拉"],
+    NL: ["Stroopwafel 焦糖华夫饼", "荷兰鲱鱼", "炸肉丸 Bitterballen"],
+    AE: ["阿拉伯烤肉", "Machboos 香料饭", "椰枣与阿拉伯咖啡"],
+    MA: ["塔吉锅 Tagine", "库斯库斯 Couscous", "薄荷茶与当地糕点"]
+  };
+  const countryNames = { IS: "冰岛", KE: "肯尼亚", FR: "法国", IT: "意大利", GB: "英国", US: "美国", CA: "加拿大", MX: "墨西哥", BR: "巴西", AR: "阿根廷", JP: "日本", CN: "中国", KR: "韩国", TH: "泰国", VN: "越南", IN: "印度", SG: "新加坡", MY: "马来西亚", TR: "土耳其", EG: "埃及", ZA: "南非", AU: "澳大利亚", NZ: "新西兰", DE: "德国", ES: "西班牙", PT: "葡萄牙", GR: "希腊", NL: "荷兰", AE: "阿联酋", MA: "摩洛哥" };
+  if (cuisineByCountry[place.country_code]) {
+    foods.length = 0;
+    cuisineByCountry[place.country_code].forEach((dish, index) => foods.push({
+      id: `country_food_${index + 1}`, name: dish, category: "当地菜系参考",
+      nearText: `${place.name}市区；按行程选择附近餐馆或市场`, price: "按店家菜单为准",
+      mustOrder: dish, reason: `常见于${countryNames[place.country_code] || place.country || "当地"}饮食文化；具体做法、价格和供应情况以店家当日菜单为准。`
+    }));
+  }
   if (!foods.length) foods.push({
     id: "local_food_search", name: `${place.name}本地料理与市场`, category: "当地饮食参考",
     nearText: `${place.name}市区`, price: "按店家菜单为准", mustOrder: "到当地市场或餐馆查看当日菜单",
@@ -379,7 +444,7 @@ async function buildOpenDataFallback(cityName) {
 
   return normalizeGuide({
     city: `${place.name}${place.admin1 ? ` · ${place.admin1}` : ""}`,
-    country: place.country || "", currency: place.country_code === "CN" || place.country_code === "JP" ? "¥" : "",
+    country: countryNames[place.country_code] || place.country || "", currency: place.country_code === "CN" || place.country_code === "JP" ? "¥" : "",
     centerCoords: { lat: finiteNumber(place.latitude), lng: finiteNumber(place.longitude) }, spots, foods
   }, cityName);
 }
