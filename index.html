@@ -107,7 +107,7 @@
       const experience=document.getElementById("earthExperience"),host=document.getElementById("earthGlobe"),back=document.getElementById("earthBack");
       if(!experience||!host||typeof window.Globe!=="function"){if(host)host.classList.add("earth-static");return;}
       const globe=window.Globe()(host)
-        .globeImageUrl("https://cdn.jsdelivr.net/npm/three-globe@2.45.2/example/img/earth-blue-marble.jpg")
+        .globeImageUrl("https://cdn.jsdelivr.net/npm/three-globe@2.45.2/example/img/earth-day.jpg")
         .bumpImageUrl("https://cdn.jsdelivr.net/npm/three-globe@2.45.2/example/img/earth-topology.png")
         .backgroundColor("rgba(0,0,0,0)")
         .showAtmosphere(true).atmosphereColor("#d79a72").atmosphereAltitude(0.12)
