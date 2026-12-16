@@ -37,7 +37,7 @@
     .welcome-art.is-open .earth-globe canvas{filter:none}
     @media(max-width:850px){.welcome{padding-bottom:300px}.welcome-copy,.welcome-side{max-width:100%}.welcome-side{width:min(100%,430px)}.welcome-art{top:auto;right:0;bottom:-5px;width:min(55vw,390px);opacity:.9}.welcome-art.is-open{inset:0;width:100vw;height:100dvh;bottom:auto}.welcome-art.is-open .earth-globe{width:min(82vmin,760px);height:min(82vmin,760px);max-width:82vmin;max-height:82vmin}}
     @media(max-width:650px){.welcome{padding-top:58px;padding-bottom:300px}.welcome-art{width:min(70vw,340px);bottom:-14px}.welcome-art.is-open{inset:0;width:100vw;height:100dvh;bottom:auto}.welcome-art.is-open .earth-globe{width:min(82vmin,760px);height:min(82vmin,760px);max-width:82vmin;max-height:82vmin;min-height:0}}    .earth-instructions{display:none}
-    .welcome-art.is-open .earth-instructions{display:block;position:absolute;z-index:3;left:30px;bottom:28px;padding:8px 12px;border:1px solid rgba(210,205,195,.7);border-radius:999px;background:rgba(247,245,240,.84);color:#655e55;font-size:11px;letter-spacing:.04em;pointer-events:none;backdrop-filter:blur(8px)}    @media(min-width:651px) and (max-width:850px){.welcome{padding-bottom:24px}.welcome-copy{max-width:53%}.welcome-side{width:min(53%,410px);max-width:53%}.welcome-art{top:94px;right:0;bottom:auto;width:min(39vw,300px);opacity:.86}}</style>
+    .welcome-art.is-open .earth-instructions{display:block;position:absolute;z-index:3;left:30px;bottom:28px;padding:8px 12px;border:1px solid rgba(210,205,195,.7);border-radius:999px;background:rgba(247,245,240,.84);color:#655e55;font-size:11px;letter-spacing:.04em;pointer-events:none;backdrop-filter:blur(8px)}    @media(min-width:651px) and (max-width:850px){.welcome{padding-bottom:24px}.welcome-copy{max-width:53%}.welcome-side{width:min(53%,410px);max-width:53%}.welcome-art{top:94px;right:0;bottom:auto;width:min(39vw,300px);opacity:.86}}    .earth-globe canvas{filter:none!important}\n    .welcome-art.is-open .earth-globe canvas{filter:none!important}\n  </style>
 </head>
 <body>
   <div class="shell">
@@ -70,7 +70,7 @@
       <div class="welcome-art" id="earthExperience" role="button" tabindex="0" aria-label="点按进入可交互地球，进入后可拖动旋转" aria-expanded="false">
         <div id="earthGlobe" class="earth-globe" aria-hidden="true"></div>
         <div class="earth-callout" id="earthCallout" aria-hidden="true">点按进入地球 <span>↗</span></div>
-        <div class="earth-instructions" aria-hidden="true">中国省界 · 拖动旋转 · 滚轮缩放</div>
+        <div class="earth-instructions" aria-hidden="true">全球国家边界 · 拖动旋转 · 滚轮缩放</div>
         <button type="button" id="earthBack" class="earth-back hidden" aria-label="返回封面">返回封面</button>
       </div>
     </main>
@@ -123,31 +123,32 @@
         .globeImageUrl("https://cdn.jsdelivr.net/npm/three-globe@2.45.2/example/img/earth-blue-marble.jpg")
         .bumpImageUrl("https://cdn.jsdelivr.net/npm/three-globe@2.45.2/example/img/earth-topology.png")
         .backgroundColor("rgba(0,0,0,0)")
-        .showAtmosphere(true).atmosphereColor("#d79a72").atmosphereAltitude(0.12)
+        .showAtmosphere(false)
         .showGraticules(false)
         .width(host.clientWidth||520).height(host.clientHeight||520);
-      globe.pointOfView({lat:18,lng:8,altitude:1.9},0);
+      globe.pointOfView({lat:20,lng:0,altitude:2.15},0);
       const controls=globe.controls();controls.enableZoom=false;controls.autoRotate=true;controls.autoRotateSpeed=0.16;
       if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)controls.autoRotate=false;
       if("ResizeObserver" in window)new ResizeObserver(()=>globe.width(host.clientWidth).height(host.clientHeight)).observe(host);
-      let provinceBoundariesLoaded=false;
-      async function showProvinceBoundaries(){
-        if(provinceBoundariesLoaded)return;
+      let countryBoundariesLoaded=false;
+      async function showWorldCountries(){
+        if(countryBoundariesLoaded)return;
         try{
-          const response=await fetch("https://geojson.cn/api/china/1.6.3/100000.json");
-          if(!response.ok)throw new Error("province data unavailable");
+          const response=await fetch("https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_admin_0_countries.geojson");
+          if(!response.ok)throw new Error("country data unavailable");
           const data=await response.json();
-          if(!Array.isArray(data.features))throw new Error("province data invalid");
-          globe.polygonsData(data.features.filter(feature=>(feature.properties?.level===1||feature.properties?.level==="province")&&["Polygon","MultiPolygon"].includes(feature.geometry?.type)))
-            .polygonAltitude(()=>0.004)
-            .polygonCapColor(()=>"rgba(189,96,60,0.045)")
-            .polygonSideColor(()=>"rgba(255,255,255,0)")
-            .polygonStrokeColor(()=>"rgba(126,83,61,0.78)")
-            .polygonLabel(feature=>feature.properties?.name||"");
-          provinceBoundariesLoaded=true;
-        }catch(error){console.warn("Province boundaries could not be loaded",error);}
+          if(!Array.isArray(data.features))throw new Error("country data invalid");
+          const countries=data.features.filter(feature=>["Polygon","MultiPolygon"].includes(feature.geometry?.type));
+          globe.polygonsData(countries)
+            .polygonAltitude(()=>0.0015)
+            .polygonCapColor(()=>"rgba(255,255,255,0)")
+            .polygonSideColor(()=>"rgba(0,0,0,0)")
+            .polygonStrokeColor(()=>"rgba(30,48,58,0.64)")
+            .polygonLabel(feature=>feature.properties?.NAME_ZH||feature.properties?.ADMIN||"");
+          countryBoundariesLoaded=true;
+        }catch(error){console.warn("World country boundaries could not be loaded",error);}
       }      const closeEarth=()=>{experience.classList.remove("is-open");experience.setAttribute("aria-expanded","false");back.classList.add("hidden");document.body.classList.remove("earth-open");controls.enableZoom=false;requestAnimationFrame(()=>globe.width(host.clientWidth).height(host.clientHeight));};
-      const openEarth=()=>{if(experience.classList.contains("is-open"))return;experience.classList.add("is-open");experience.setAttribute("aria-expanded","true");back.classList.remove("hidden");document.body.classList.add("earth-open");controls.enableZoom=true;globe.pointOfView({lat:35,lng:104,altitude:1.7},800);showProvinceBoundaries();requestAnimationFrame(()=>globe.width(host.clientWidth).height(host.clientHeight));};
+      const openEarth=()=>{if(experience.classList.contains("is-open"))return;experience.classList.add("is-open");experience.setAttribute("aria-expanded","true");back.classList.remove("hidden");document.body.classList.add("earth-open");controls.enableZoom=true;globe.pointOfView({lat:20,lng:0,altitude:2.15},800);showWorldCountries();requestAnimationFrame(()=>globe.width(host.clientWidth).height(host.clientHeight));};
       let down=null,ignoreClickUntil=0;
       experience.addEventListener("pointerdown",event=>{down=[event.clientX,event.clientY]});
       experience.addEventListener("pointerup",event=>{if(down&&Math.hypot(event.clientX-down[0],event.clientY-down[1])>8)ignoreClickUntil=Date.now()+500;down=null});
