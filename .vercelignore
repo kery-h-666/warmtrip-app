@@ -1,0 +1,6 @@
+.env*
+.deploy-tools/
+.pnpm-home/
+.cache/
+node_modules/
+.git/
