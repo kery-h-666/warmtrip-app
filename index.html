@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="theme-color" content="#f7f7f5" />
+  <meta name="theme-color" content="#f4f2ec" />
   <title>WarmTrip · 行程手账</title>
   <style>
-    :root{--bg:#f7f7f5;--surface:#fff;--text:#202522;--muted:#68716c;--line:#dfe4e0;--accent:#376b58;--accent-soft:#edf4f0;--warning:#7a5a1b;--warning-bg:#fff8e8;--danger:#9b332d}
+    :root{--bg:#f4f2ec;--surface:#fffefa;--text:#292b27;--muted:#74766e;--line:#e2dfd6;--accent:#58644f;--accent-soft:#edf0e8;--warning:#79643c;--warning-bg:#f7f2e5;--danger:#914d43}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Microsoft YaHei",sans-serif}
     .container{max-width:1120px;margin:auto;padding:28px 20px 64px}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:20px;padding-bottom:20px;border-bottom:1px solid var(--line)}
     .brand{font-size:21px;font-weight:650;letter-spacing:.1px}.sub,.muted{color:var(--muted);font-size:13px}.search-bar{display:flex;gap:8px;width:min(100%,470px)}input[type=text]{min-width:0;flex:1;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--text);font:inherit}
@@ -22,8 +22,8 @@
 <body>
   <main class="container">
     <header>
-      <div><div class="brand" id="cityTitle">WarmTrip · 行程手账</div><div class="sub" id="citySub">先勾选想去的景点，再确定游玩天数</div></div>
-      <form class="search-bar" id="searchForm"><input id="cityInput" type="text" placeholder="输入城市，如：新加坡、西安、东京" value="新加坡" aria-label="目的地城市"/><button class="primary" type="submit">获取景点</button></form>
+      <div><div class="brand" id="cityTitle">WarmTrip · 行程手账</div><div class="sub" id="citySub">支持全球城市中英文搜索；先选景点，再安排天数</div></div>
+      <form class="search-bar" id="searchForm"><input id="cityInput" type="text" placeholder="试试罗马、巴黎、开罗、圣保罗或 Rome" value="新加坡" aria-label="目的地城市"/><button class="primary" type="submit">获取景点</button></form>
     </header>
     <div class="notice" id="noticeBar" role="status"></div>
     <section class="workflow" aria-label="行程规划步骤">
@@ -105,3 +105,4 @@
   </script>
 </body>
 </html>
+
