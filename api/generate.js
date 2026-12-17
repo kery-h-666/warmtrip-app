@@ -77,7 +77,7 @@ export default async function handler(req, res) {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return res.status(200).json(await buildFallbackData(city, "Gemini API key is not configured"));
 
-  const prompt = `Create a practical travel guide for ${JSON.stringify(city)}. Return 8-10 real candidate attractions and 5-6 locally known, good-value foods. Write concise but specific Chinese descriptions. For each attraction include realistic coordinates, visit duration, the current adult visitor ticket price and currency, whether the attraction is free, resident/non-resident differences, and mandatory booking or time-slot fees. Use Google Search to check the official attraction ticket page. If no reliable current amount is available, clearly say it is unverified instead of guessing. Also include opening-time/photo-light advice, a specific camera position, and two photo poses. For each pose return title, actionable desc, and searchQuery. Do not invent URLs or prices. Keep ids unique. Return ONLY valid JSON with this shape: {"city":"","country":"","currency":"","centerCoords":{"lat":0,"lng":0},"spots":[{"id":"spot_1","name":"","enName":"","rating":"4.8","duration":"2h","ticket":"adult price + category/currency or unverified/free","tag":"","highlight":"","coords":{"lat":0,"lng":0},"defaultSelected":false,"photoGuide":{"bestTime":"","cameraSpot":"","poses":[{"title":"","desc":"","searchQuery":""}]}}],"foods":[{"id":"food_1","name":"","category":"","nearText":"","price":"","mustOrder":"","reason":""}]}. Include the exact ticket price page in grounding when possible. Do not include placeholder venues or generic descriptions.`;
+  const prompt = `Create a practical travel guide for ${JSON.stringify(city)}. Return 8-10 real candidate attractions and 10-12 locally known foods, prioritizing specific affordable dishes over restaurant-only entries. Write concise but specific Chinese descriptions. Each food must be a specific dish or orderable item, never a broad food venue; provide a concrete serving example, realistic per-item price range, common local context, and a short taste/texture note in reason. For each attraction include realistic coordinates, visit duration, the current adult visitor ticket price and currency, whether the attraction is free, resident/non-resident differences, and mandatory booking or time-slot fees. Use Google Search to check the official attraction ticket page. If no reliable current amount is available, clearly say it is unverified instead of guessing. Also include opening-time/photo-light advice, a specific camera position, and two photo poses. For each pose return title, actionable desc, and searchQuery. Do not invent URLs or prices. Keep ids unique. Return ONLY valid JSON with this shape: {"city":"","country":"","currency":"","centerCoords":{"lat":0,"lng":0},"spots":[{"id":"spot_1","name":"","enName":"","rating":"4.8","duration":"2h","ticket":"adult price + category/currency or unverified/free","tag":"","highlight":"","coords":{"lat":0,"lng":0},"defaultSelected":false,"photoGuide":{"bestTime":"","cameraSpot":"","poses":[{"title":"","desc":"","searchQuery":""}]}}],"foods":[{"id":"food_1","name":"","category":"","nearText":"","price":"","mustOrder":"","reason":""}]}. Include the exact ticket price page in grounding when possible. Do not include placeholder venues or generic descriptions.`;
 
   try {
     const controller = new AbortController();
@@ -201,10 +201,78 @@ const FALLBACKS = {
       spot("sg_sentosa", "圣淘沙海滨步道", "Sentosa", "半天起", "岛上公共区域免费；景点/缆车等另购票", "海岛休闲", "圣淘沙范围较大，先确定海滩或具体付费景点；查官方交通与营业时间。", { lat: 1.2494, lng: 103.8303 }, "日出或日落前一小时", "海岸线边缘取景，避免逆光时脸部过暗。", [makePose("海边回望", "沿水线行走，回望镜头并让海平线保持水平。", "圣淘沙 海边 拍照姿势"), makePose("棕榈树前景", "站在棕榈树阴影边缘，利用前景框出海面。", "圣淘沙 海岛 人像构图")])
     ],
     foods: [
-      { id: "sg_food1", name: "天天海南鸡饭（麦士威）", category: "海南鸡饭", nearText: "麦士威熟食中心；建议避开午餐高峰", price: "约 S$5–10，按份量及菜单为准", mustOrder: "海南鸡饭，可搭配甘蔗汁", reason: "新加坡代表性熟食中心料理；排队时间和摊位营业日先确认。" },
-      { id: "sg_food2", name: "麦士威熟食中心", category: "熟食中心", nearText: "牛车水步行可达", price: "多数单品约 S$5–15，依摊位而异", mustOrder: "粥、鸡饭、豆花等按当日摊位选择", reason: "同一处可尝多种本地小吃，适合多人分食；备现金或确认付款方式。" },
-      { id: "sg_food3", name: "老巴刹 Satay Street", category: "沙爹与熟食", nearText: "滨海湾金融区附近；夜间摊位为主", price: "约 S$10–25，依份量及摊位为准", mustOrder: "鸡肉/牛肉沙爹与花生酱", reason: "适合晚餐体验露天熟食氛围，先确认当晚开放摊位。" },
-      { id: "sg_food4", name: "亚坤咖椰吐司", category: "南洋早餐", nearText: "市区多处分店", price: "约 S$5–10，依套餐为准", mustOrder: "咖椰吐司、半熟蛋与 kopi", reason: "方便快速的本地早餐组合，可按行程找就近门店。" }
+      {
+        "id": "sample1_1",
+        "name": "新加坡鸡饭",
+        "category": "海南鸡饭",
+        "nearText": "熟食中心与本地餐馆",
+        "price": "S$5–10",
+        "mustOrder": "白斩鸡、鸡油饭、辣椒姜蓉",
+        "reason": "鸡肉滑嫩、米饭有鸡汤香；熟食中心平价主食。"
+      },
+      {
+        "id": "sample1_2",
+        "name": "叻沙",
+        "category": "娘惹面食",
+        "nearText": "熟食中心与本地餐馆",
+        "price": "S$6–12",
+        "mustOrder": "椰浆叻沙配鱼饼、豆卜",
+        "reason": "椰香微辣，Katong 版本米粉较短，常用勺子吃。"
+      },
+      {
+        "id": "sample1_3",
+        "name": "炒粿条",
+        "category": "熟食主食",
+        "nearText": "熟食中心与本地餐馆",
+        "price": "S$4–8",
+        "mustOrder": "char kway teow 加豆芽、鸡蛋、鱼饼",
+        "reason": "宽粿条大火快炒有锅气，点餐可问辣度。"
+      },
+      {
+        "id": "sample1_4",
+        "name": "咖椰吐司套餐",
+        "category": "南洋早餐",
+        "nearText": "熟食中心与本地餐馆",
+        "price": "S$5–10",
+        "mustOrder": "咖椰黄油吐司、半熟蛋、kopi",
+        "reason": "薄脆吐司带椰香，适合快速早餐。"
+      },
+      {
+        "id": "sample1_5",
+        "name": "沙爹",
+        "category": "街头烧烤",
+        "nearText": "熟食中心与本地餐馆",
+        "price": "S$8–18",
+        "mustOrder": "鸡肉/牛肉串配花生酱",
+        "reason": "炭火香足，搭配黄瓜和米糕；常见于夜市摊。"
+      },
+      {
+        "id": "sample1_6",
+        "name": "辣椒螃蟹",
+        "category": "海鲜主菜",
+        "nearText": "熟食中心与本地餐馆",
+        "price": "S$35–80+/只",
+        "mustOrder": "蟹肉配辣椒番茄浓酱与炸馒头",
+        "reason": "甜辣酱汁浓郁；按蟹重量收费，点餐前确认。"
+      },
+      {
+        "id": "sample1_7",
+        "name": "椰浆饭",
+        "category": "马来风味",
+        "nearText": "熟食中心与本地餐馆",
+        "price": "S$4–10",
+        "mustOrder": "nasi lemak 加炸鸡、参巴酱与江鱼仔",
+        "reason": "椰香米饭配甜辣酱，饱腹感强。"
+      },
+      {
+        "id": "sample1_8",
+        "name": "冰淇淋面包",
+        "category": "街头甜点",
+        "nearText": "熟食中心与本地餐馆",
+        "price": "S$2–4",
+        "mustOrder": "彩虹面包夹冰淇淋",
+        "reason": "本地经典小甜点，天气热时尽快吃。"
+      }
     ]
   },
   西安: {
@@ -217,10 +285,78 @@ const FALLBACKS = {
       spot("xa_huimin", "回民街与洒金桥", "Muslim Quarter & Sajinqiao", "2–3 小时", "街区免费；餐饮自费", "市井美食", "回民街适合初访，洒金桥更偏本地小吃街；尊重清真饮食习惯，认准店家菜单。", { lat: 34.2634, lng: 108.9382 }, "早餐或傍晚；夜市繁忙时注意保管随身物品", "鼓楼周边街口或巷道边缘拍摄，避免挡住摊位和行人。", [makePose("巷口生活感", "站在巷道边看向摊位，利用招牌与灯光做背景。", "西安 洒金桥 街拍"), makePose("小吃手持照", "手持刚买的小吃，在店铺外侧快速拍摄，不在通道停留。", "西安 回民街 美食拍照")])
     ],
     foods: [
-      { id: "xa_food1", name: "子午路张记肉夹馍", category: "肉夹馍", nearText: "市区多处分店，按当日行程查就近店", price: "约 ¥15–30，依门店为准", mustOrder: "腊汁肉夹馍、凉皮", reason: "经典组合，建议错开午餐高峰并核对分店营业时间。" },
-      { id: "xa_food2", name: "洒金桥老米家泡馍", category: "牛羊肉泡馍", nearText: "洒金桥一带，建议现场确认营业", price: "约 ¥25–50，按份量为准", mustOrder: "牛/羊肉泡馍", reason: "可体验掰馍与本地吃法；清真店铺请尊重饮食规范。" },
-      { id: "xa_food3", name: "魏家凉皮", category: "凉皮与快餐", nearText: "市区多家分店", price: "约 ¥15–35，依套餐为准", mustOrder: "凉皮、肉夹馍或冰峰", reason: "门店覆盖广、出餐快，适合行程间隙简单用餐。" },
-      { id: "xa_food4", name: "老孙家饭庄", category: "陕菜/泡馍", nearText: "钟楼商圈有门店，先查分店", price: "约 ¥40–100，依点单为准", mustOrder: "牛羊肉泡馍、葫芦鸡", reason: "老字号餐馆，适合坐下来尝经典陕菜；菜单和价格以门店为准。" }
+      {
+        "id": "sample2_1",
+        "name": "肉夹馍",
+        "category": "陕西小吃",
+        "nearText": "市区老字号与小吃店",
+        "price": "¥12–25",
+        "mustOrder": "腊汁肉夹馍，可选肥瘦",
+        "reason": "馍皮酥香、肉汁充足；点单说明肥瘦。"
+      },
+      {
+        "id": "sample2_2",
+        "name": "牛羊肉泡馍",
+        "category": "陕西主食",
+        "nearText": "市区老字号与小吃店",
+        "price": "¥25–50",
+        "mustOrder": "泡馍配糖蒜",
+        "reason": "浓汤和碎馍口感扎实；可自己掰馍体验。"
+      },
+      {
+        "id": "sample2_3",
+        "name": "Biangbiang面",
+        "category": "陕西面食",
+        "nearText": "市区老字号与小吃店",
+        "price": "¥18–35",
+        "mustOrder": "油泼宽面，可加西红柿鸡蛋",
+        "reason": "宽面筋道、油泼辣子香；不吃辣提前说明。"
+      },
+      {
+        "id": "sample2_4",
+        "name": "凉皮",
+        "category": "陕西凉食",
+        "nearText": "市区老字号与小吃店",
+        "price": "¥8–20",
+        "mustOrder": "米皮/面皮配面筋、黄瓜",
+        "reason": "酸辣爽口，夏天适合轻食。"
+      },
+      {
+        "id": "sample2_5",
+        "name": "肉丸胡辣汤",
+        "category": "早餐",
+        "nearText": "市区老字号与小吃店",
+        "price": "¥8–18",
+        "mustOrder": "牛肉丸胡辣汤配白吉馍",
+        "reason": "胡椒味浓、蔬菜和丸子丰富，适合早餐。"
+      },
+      {
+        "id": "sample2_6",
+        "name": "葫芦鸡",
+        "category": "陕菜主菜",
+        "nearText": "市区老字号与小吃店",
+        "price": "¥68–138",
+        "mustOrder": "脆皮葫芦鸡，建议多人分享",
+        "reason": "外脆内软，是西安餐馆常见的经典主菜。"
+      },
+      {
+        "id": "sample2_7",
+        "name": "甑糕",
+        "category": "传统甜食",
+        "nearText": "市区老字号与小吃店",
+        "price": "¥8–20",
+        "mustOrder": "红枣糯米甑糕",
+        "reason": "软糯甜香，多见于早市和小吃摊。"
+      },
+      {
+        "id": "sample2_8",
+        "name": "酸汤水饺",
+        "category": "陕西主食",
+        "nearText": "市区老字号与小吃店",
+        "price": "¥20–40",
+        "mustOrder": "韭菜或牛肉水饺配酸汤",
+        "reason": "酸香微辣、解腻；可按口味调整辣度。"
+      }
     ]
   },
   东京: {
@@ -233,10 +369,78 @@ const FALLBACKS = {
       spot("tk_tsukiji", "筑地场外市场", "Tsukiji Outer Market", "1.5–2.5 小时", "街区免费；餐饮购物自费，多数店铺上午营业", "市场美食", "尽量上午前往，店铺营业日各异；小巷狭窄，避免边走边拍影响通行。", { lat: 35.6654, lng: 139.7707 }, "上午 08:00–10:00", "在宽一些的巷口停步取景，不拍摄明确禁止拍照的店铺。", [makePose("市场烟火气", "拍摄摊位细节或餐点，先征得店家同意。", "筑地场外市场 美食拍照"), makePose("边走边逛", "在不拥挤的巷口短暂停留，侧身看向摊位。", "东京 筑地 市场街拍")])
     ],
     foods: [
-      { id: "tk_food1", name: "筑地场外市场海鲜丼", category: "海鲜丼", nearText: "筑地场外市场；建议上午前往", price: "约 ¥1,500–3,500，依店铺/时令为准", mustOrder: "海鲜丼、玉子烧", reason: "摊店选择多，先比较菜单标价，注意个别店铺只收现金。" },
-      { id: "tk_food2", name: "浅草老铺天妇罗/荞麦面", category: "下町料理", nearText: "浅草寺周边巷内可选", price: "约 ¥1,000–2,500，依店铺为准", mustOrder: "天丼或冷荞麦面", reason: "避开雷门正前方主街高峰，往支巷找午餐套餐。" },
-      { id: "tk_food3", name: "涩谷立食荞麦面", category: "快速简餐", nearText: "涩谷站周边多店", price: "约 ¥500–1,200，按菜单为准", mustOrder: "天妇罗荞麦面或乌冬", reason: "出餐快、适合转场；注意站食店空间有限。" },
-      { id: "tk_food4", name: "便利店饭团与炸鸡", category: "平价简餐", nearText: "全市便利店", price: "约 ¥300–900", mustOrder: "饭团、热食与季节甜品", reason: "适合赶车或预算餐；请在指定区域用餐并分类垃圾。" }
+      {
+        "id": "sample3_1",
+        "name": "寿司拼盘",
+        "category": "江户前料理",
+        "nearText": "市场、商店街与车站周边",
+        "price": "¥1,500–5,000",
+        "mustOrder": "当日白身鱼、金枪鱼和玉子",
+        "reason": "鱼料随季节变化；午餐套餐更适合控制预算。"
+      },
+      {
+        "id": "sample3_2",
+        "name": "豚骨拉面",
+        "category": "拉面",
+        "nearText": "市场、商店街与车站周边",
+        "price": "¥900–1,600",
+        "mustOrder": "豚骨汤底，可选面条硬度",
+        "reason": "汤浓面弹，热门店排队时长需预留。"
+      },
+      {
+        "id": "sample3_3",
+        "name": "天妇罗盖饭",
+        "category": "天妇罗",
+        "nearText": "市场、商店街与车站周边",
+        "price": "¥1,200–2,800",
+        "mustOrder": "虾、穴子与蔬菜天丼",
+        "reason": "炸衣轻脆、酱汁微甜，午餐时段较划算。"
+      },
+      {
+        "id": "sample3_4",
+        "name": "荞麦面",
+        "category": "和食主食",
+        "nearText": "市场、商店街与车站周边",
+        "price": "¥500–1,500",
+        "mustOrder": "冷ざる荞麦或热天妇罗荞麦",
+        "reason": "荞麦香清爽，车站与商店街常见。"
+      },
+      {
+        "id": "sample3_5",
+        "name": "烤鸡串",
+        "category": "居酒屋小食",
+        "nearText": "市场、商店街与车站周边",
+        "price": "¥180–450/串",
+        "mustOrder": "鸡腿葱串、鸡皮，盐味或酱汁",
+        "reason": "炭火香明显，可在居酒屋配饭或小酌。"
+      },
+      {
+        "id": "sample3_6",
+        "name": "章鱼烧",
+        "category": "街头小吃",
+        "nearText": "市场、商店街与车站周边",
+        "price": "¥500–900",
+        "mustOrder": "章鱼烧配柴鱼片、海苔粉",
+        "reason": "外层微脆、内馅很烫；稍凉后食用。"
+      },
+      {
+        "id": "sample3_7",
+        "name": "鳗鱼饭",
+        "category": "日式主菜",
+        "nearText": "市场、商店街与车站周边",
+        "price": "¥2,500–6,000",
+        "mustOrder": "蒲烧鳗鱼重",
+        "reason": "酱烧甜香，价格随鳗鱼等级和店铺而变。"
+      },
+      {
+        "id": "sample3_8",
+        "name": "鲷鱼烧",
+        "category": "街头甜点",
+        "nearText": "市场、商店街与车站周边",
+        "price": "¥200–450",
+        "mustOrder": "红豆馅或卡仕达鲷鱼烧",
+        "reason": "外皮烤香，内馅热；浅草商店街常见。"
+      }
     ]
   },
   rome: {
@@ -251,12 +455,78 @@ const FALLBACKS = {
       spot("rome_trastevere", "特拉斯提弗列区", "Trastevere", "2–3 小时", "街区免费；教堂与餐饮消费另计", "老城街巷", "适合傍晚散步和晚餐；巷道铺石不平，穿舒适鞋并注意夜间返程路线。", { lat: 41.8895, lng: 12.4692 }, "傍晚蓝调时刻；晚餐前巷内相对好走", "在小广场或巷口靠边拍街景，尊重居民住宅与私人空间。", [makePose("巷道纵深", "沿街巷一侧拍摄暖色墙面和路面纹理。", "特拉斯提弗列 罗马 街拍"), makePose("黄昏漫步", "自然步行经过广场，由同伴抓拍环境人像。", "Trastevere Rome travel photo")])
     ],
     foods: [
-      { id: "rome_food1", name: "罗马式碳烤意面（Carbonara）", category: "罗马面食", nearText: "传统小餐馆；菜单上确认 guanciale 与 pecorino 配方", price: "约 €12–20，依餐馆菜单为准", mustOrder: "Carbonara", reason: "罗马经典面食之一；不要把奶油版当作传统配方，点单前查看菜单与价格。" },
-      { id: "rome_food2", name: "奶酪胡椒意面（Cacio e Pepe）", category: "罗马面食", nearText: "市中心 trattoria 常见", price: "约 €12–20，依餐馆菜单为准", mustOrder: "Cacio e Pepe", reason: "以羊奶酪和黑胡椒调味，适合想尝清爽但浓郁本地风味的旅客。" },
-      { id: "rome_food3", name: "番茄咸猪颊肉意面（Amatriciana）", category: "罗马面食", nearText: "罗马传统餐馆", price: "约 €12–20，依餐馆菜单为准", mustOrder: "Amatriciana", reason: "常见配料有番茄、guanciale 与 pecorino；不同店铺做法会有差异。" },
-      { id: "rome_food4", name: "炸饭团（Supplì）", category: "街头小吃", nearText: "披萨切片店与熟食店常见", price: "约 €2–5/个，依店家为准", mustOrder: "刚炸好的 supplì", reason: "外脆内软，适合午间快速垫餐；注意刚出锅的馅料很烫。" },
-      { id: "rome_food5", name: "罗马披萨切片（Pizza al taglio）", category: "烘焙简餐", nearText: "市区面包店与披萨切片店", price: "按重量计价，先确认单价再点", mustOrder: "当日现烤切片", reason: "方便边走边吃的本地简餐；购买前确认称重价格，勿在拥挤通道停留。" },
-      { id: "rome_food6", name: "罗马式小牛肉卷（Saltimbocca alla Romana）", category: "传统主菜", nearText: "传统 trattoria 常见，点单前查看当日菜单", price: "约 €18–28，依餐馆菜单为准", mustOrder: "Saltimbocca alla Romana", reason: "鼠尾草、火腿与小牛肉的经典组合；菜单与价格因餐馆而异。" }
+      {
+        "id": "sample4_1",
+        "name": "Carbonara",
+        "category": "罗马意面",
+        "nearText": "传统 trattoria、面包店或熟食店",
+        "price": "€12–20",
+        "mustOrder": "guanciale、蛋黄、Pecorino 和黑胡椒",
+        "reason": "不以奶油为传统核心，酱汁靠蛋与奶酪乳化。"
+      },
+      {
+        "id": "sample4_2",
+        "name": "Cacio e Pepe",
+        "category": "罗马意面",
+        "nearText": "传统 trattoria、面包店或熟食店",
+        "price": "€12–20",
+        "mustOrder": "Pecorino Romano 与黑胡椒",
+        "reason": "奶酪咸香配胡椒辛香，做法简单但浓郁。"
+      },
+      {
+        "id": "sample4_3",
+        "name": "Amatriciana",
+        "category": "罗马意面",
+        "nearText": "传统 trattoria、面包店或熟食店",
+        "price": "€12–20",
+        "mustOrder": "咸猪颊肉、番茄和 Pecorino",
+        "reason": "酸甜番茄衬出肉脂香，常配 bucatini。"
+      },
+      {
+        "id": "sample4_4",
+        "name": "Supplì 炸饭团",
+        "category": "街头小吃",
+        "nearText": "传统 trattoria、面包店或熟食店",
+        "price": "€2–5/个",
+        "mustOrder": "番茄米饭和 mozzarella 芯",
+        "reason": "外脆内软、掰开有拉丝；刚出锅时很烫。"
+      },
+      {
+        "id": "sample4_5",
+        "name": "Pizza al taglio",
+        "category": "切片披萨",
+        "nearText": "传统 trattoria、面包店或熟食店",
+        "price": "按重量计价",
+        "mustOrder": "土豆迷迭香或番茄马苏里拉",
+        "reason": "蓬松有嚼劲，点餐前先确认每公斤价格。"
+      },
+      {
+        "id": "sample4_6",
+        "name": "Saltimbocca alla Romana",
+        "category": "传统主菜",
+        "nearText": "传统 trattoria、面包店或熟食店",
+        "price": "€18–28",
+        "mustOrder": "小牛肉、火腿与鼠尾草",
+        "reason": "咸香带草本气息，餐馆菜单和份量有差异。"
+      },
+      {
+        "id": "sample4_7",
+        "name": "Carciofi alla Romana",
+        "category": "时令菜",
+        "nearText": "传统 trattoria、面包店或熟食店",
+        "price": "€8–16",
+        "mustOrder": "薄荷、蒜和橄榄油炖朝鲜蓟",
+        "reason": "春季常见、口感绵软；先确认当季供应。"
+      },
+      {
+        "id": "sample4_8",
+        "name": "Maritozzo",
+        "category": "意式甜点",
+        "nearText": "传统 trattoria、面包店或熟食店",
+        "price": "€3–7",
+        "mustOrder": "夹鲜奶油的软面包",
+        "reason": "奶油丰厚，适合搭配浓缩咖啡分享。"
+      }
     ]
   }
 };
